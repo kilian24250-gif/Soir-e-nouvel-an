@@ -361,7 +361,7 @@ function update(){
   $("pwait").classList.toggle("hide",i>=0||ended);
   $("pend").classList.toggle("hide",!ended);
   $("pplay").classList.toggle("hide",i<0||ended);
-  if(i<0&&!ended){$("wcount").textContent=fmt(P[0].t-t).replace(/ s$/,"s");$("wtext").textContent="avant ton premier défi, "+me+". Garde la page ouverte, ton téléphone sonnera."}
+  if(i<0&&!ended){const w=P[0].t-t;$("wcount").textContent=w>12*3600000?"31 déc. · "+new Date(P[0].t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}).replace(":","h"):fmt(w);$("wtext").textContent="avant ton premier défi, "+me+". Garde la page ouverte, ton téléphone sonnera."}
   if(i>=0&&!ended){
     if(i!==cur){const fresh=cur!==-2;cur=i;showDefi(i,fresh)}
     const nx=P[i+1];$("ncount").textContent=nx?fmt(nx.t-t):"– c'était le dernier !";
