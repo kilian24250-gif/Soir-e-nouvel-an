@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quêtes du réveillon</title>
+<title>Défis du réveillon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -48,35 +48,57 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 .msg.err{color:var(--acc)}.msg.ok{color:var(--ok)}
 .small{font-size:14px;color:var(--mute);margin-top:18px}
 .small a{color:var(--gold)}
+.next{color:var(--mute);margin:20px 0 0}.next b{color:var(--gold);font-family:Unbounded,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.tools button{min-height:44px;font-size:14px}
+.tools button.on{background:var(--gold);color:var(--deep)}
+.newbar{background:var(--acc);color:#fff;font-weight:600;border-radius:14px;padding:12px;margin-bottom:16px;animation:pop .5s}
+.join{max-width:460px;margin:32px auto 0;background:var(--card);border-radius:22px;padding:22px;display:grid;gap:10px}
+.join label{font-weight:600}
 </style>
+<div id="testbar" class="hide" style="position:sticky;top:0;z-index:30;background:#ff6b5a;color:#fff;text-align:center;padding:8px;font-weight:600;font-size:14px">Mode test : l'horloge est avancée au soir du 31 · <a href="#fintest" style="color:#fff">quitter le test</a></div>
 <section id="quest" class="hide">
   <div class="card">
-    <span class="tag" id="qcat"></span>
-    <div class="num" id="qnum"></div>
-    <p class="sub">Quête secrète · ne la montre à personne</p>
-    <div class="cover" id="qcover">
-      <p style="margin:0 0 20px">Vérifie que personne ne regarde ton écran…</p>
-      <button class="pri" id="reveal">Révéler ma quête</button>
+    <div id="pwait" class="hide">
+      <span class="tag">Patience</span>
+      <div class="num" style="font-size:clamp(40px,12vw,72px)" id="wcount"></div>
+      <p class="sub" id="wtext"></p>
     </div>
-    <div id="qopen" class="hide">
-      <div class="paper" id="qpaper">
-        <div id="qtext"></div>
-        <div class="proof" id="qproof"></div>
-        <div class="pts"><span id="qpts"></span><span>Validé par l'hôte</span></div>
+    <div id="pend" class="hide">
+      <span class="tag">C'est fini</span>
+      <p class="sub" style="margin-top:20px">Les défis sont terminés. Merci d'avoir joué !</p>
+    </div>
+    <div id="pplay" class="hide">
+      <div class="newbar hide" id="newbar">Nouveau défi !</div>
+      <span class="tag" id="qcat"></span>
+      <div class="num" id="qnum"></div>
+      <p class="sub">Ton défi secret · ne le montre à personne</p>
+      <div class="cover" id="qcover">
+        <p style="margin:0 0 20px">Vérifie que personne ne regarde ton écran…</p>
+        <button class="pri" id="reveal">Révéler mon défi</button>
       </div>
-      <div class="send" id="sendbox">
-        <h3>Valider le défi</h3>
-        <label for="who">Ton prénom</label>
-        <input id="who" maxlength="30" autocomplete="given-name" placeholder="Ex. Léa">
-        <input type="file" id="file" accept="image/*,video/*" class="hide">
-        <div class="row">
-          <button class="gold" id="pick">Envoyer ma photo ou vidéo</button>
+      <div id="qopen" class="hide">
+        <div class="paper" id="qpaper">
+          <div id="qtext"></div>
+          <div class="proof" id="qproof"></div>
+          <div class="pts"><span id="qpts"></span><span>Validé par l'hôte</span></div>
         </div>
-        <div class="bar hide" id="bar"><i id="barfill"></i></div>
-        <p class="msg" id="smsg" role="status"></p>
+        <div class="send" id="sendbox">
+          <h3>Valider le défi</h3>
+          <p class="muted" style="margin:0" id="whoLine"></p>
+          <input type="file" id="file" accept="image/*,video/*" class="hide">
+          <div class="row"><button class="gold" id="pick">Envoyer ma photo ou vidéo</button></div>
+          <div class="bar hide" id="bar"><i id="barfill"></i></div>
+          <p class="msg" id="smsg" role="status"></p>
+        </div>
       </div>
-      <p class="small" id="hint">Vidéo courte, 30 secondes max. Seul l'hôte voit les preuves.<br><a href="#classement">Voir le classement</a></p>
+      <p class="next">Prochain défi dans <b id="ncount">–</b></p>
     </div>
+    <div class="tools">
+      <button class="sec" id="wake">Garder l'écran allumé</button>
+      <button class="sec" id="sound">Activer le son</button>
+    </div>
+    <p class="small">Garde cette page ouverte : ton téléphone sonne à chaque nouveau défi. Vidéo courte, 30 secondes max. Seul l'hôte voit les preuves.<br><a href="#classement">Voir le classement</a> · <a href="#" id="changeName">Changer de prénom</a></p>
   </div>
 </section>
 
@@ -94,15 +116,21 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 </style>
 <section id="home">
   <header>
-    <h1>Quêtes du réveillon<span>40 missions secrètes</span></h1>
-    <p class="lede">Des QR codes sont cachés partout. Chacun cache une quête différente : trouve-les, accomplis-les et envoie ta preuve avant minuit.</p>
+    <h1>Défis du réveillon<span>de 21h30 à 6h</span></h1>
+    <p class="lede">Chacun reçoit ses propres défis secrets, environ toutes les 15 minutes, jamais en même temps que les autres. Fais-les, envoie ta preuve, grimpe au classement.</p>
   </header>
   <div class="wrap">
+    <form class="join" id="joinForm">
+      <label for="who">Ton prénom</label>
+      <input id="who" maxlength="30" autocomplete="given-name" placeholder="Ex. Léa" required>
+      <button class="pri" type="submit">C'est parti</button>
+      <p class="muted" style="margin:6px 0 0;font-size:14px">Mets le même prénom toute la soirée : c'est lui qui compte tes points.</p>
+    </form>
     <div class="steps">
-      <div class="step"><b>1</b><p>Trouve un QR code caché et scanne-le avec l'appareil photo de ton téléphone.</p></div>
-      <div class="step"><b>2</b><p>Révèle ta quête en secret. Certaines se font seul, d'autres en binôme, trio ou squad.</p></div>
-      <div class="step"><b>3</b><p>Fais-la, puis touche « Valider le défi » et envoie ta photo ou vidéo.</p></div>
-      <div class="step"><b>4</b><p>L'hôte valide les preuves. Le podium est révélé juste avant minuit.</p></div>
+      <div class="step"><b>1</b><p>Entre ton prénom et garde la page ouverte.</p></div>
+      <div class="step"><b>2</b><p>Un défi secret tombe environ toutes les 15 min. Certains se font seul, d'autres en binôme, trio ou squad.</p></div>
+      <div class="step"><b>3</b><p>Fais-le avant le suivant et envoie ta photo ou vidéo.</p></div>
+      <div class="step"><b>4</b><p>L'hôte valide les preuves et les points montent au classement.</p></div>
     </div>
     <div class="links"><a class="btn gold" href="#classement">Voir le classement</a><a class="btn sec" href="#admin">Espace hôte</a></div>
   </div>
@@ -238,7 +266,7 @@ const Q=[
 ["Discrète",1,"Fais-toi raconter la pire résolution de nouvel an de quelqu'un, sans poser la question directement.","Vidéo de la personne qui raconte sa résolution."],
 ["Défi",3,"Porte un toast improvisé d'au moins 30 secondes à un objet totalement banal (le frigo, une chaise, une plante…).","Vidéo du toast, avec un public."],
 ["Discrète",2,"Glisse le mot « paradoxalement » dans une conversation sans que personne ne relève.","Vidéo du moment où tu le places."],
-["Minuit",3,"Invente une poignée de main secrète avec quelqu'un et faites-la devant tout le monde.","Vidéo de la poignée de main en entier."],
+["Binôme",3,"Invente une poignée de main secrète avec quelqu'un et faites-la devant tout le monde.","Vidéo de la poignée de main en entier."],
 ["Trio",2,"Forme un trio avec les deux personnes que tu connais le moins et trouvez trois points communs improbables.","Vidéo de vous trois qui annoncez vos points communs."],
 ["Discrète",2,"Fais en sorte que quelqu'un te serve à boire sans le lui demander directement.","Vidéo ou photo du moment où on te sert."],
 ["Photo",3,"Recrée un tableau célèbre en photo avec deux complices.","La photo, plus le nom du tableau à l'hôte."],
@@ -247,12 +275,12 @@ const Q=[
 ["Discrète",2,"Fais croire à quelqu'un que tu as un talent caché très précis, puis avoue tout.","Vidéo de sa réaction quand tu avoues."],
 ["Défi",2,"Mime ton meilleur souvenir de 2026 jusqu'à ce que quelqu'un devine.","Vidéo du mime et de la bonne réponse."],
 ["Binôme",1,"Trouve quelqu'un qui porte la même couleur que toi et prenez une photo assortie.","La photo de vous deux."],
-["Minuit",2,"Écris trois prédictions pour l'année 2027 de quelqu'un et lis-les-lui à voix haute.","Vidéo de la lecture."],
+["Défi",2,"Écris trois prédictions pour l'année 2027 de quelqu'un et lis-les-lui à voix haute.","Vidéo de la lecture."],
 ["Discrète",3,"Entre dans une conversation et amène le sujet sur les pingouins sans que ça paraisse bizarre.","Vidéo de la conversation qui parle de pingouins."],
 ["Photo",2,"Fais une photo de groupe où tout le monde regarde ailleurs que l'objectif.","La photo, au moins 5 personnes."],
 ["Défi",1,"Fais un compliment sincère à 3 personnes différentes.","Vidéo d'au moins un des compliments."],
 ["Squad",3,"Rassemble une squad de 4, inventez un nom d'équipe et un cri de guerre.","Vidéo du cri de guerre en entier."],
-["Discrète",2,"Fais dire « bonne année » à quelqu'un avant minuit, sans le dire toi-même.","Vidéo du moment où la personne le dit."],
+["Discrète",2,"Fais dire « incroyable » à quelqu'un, sans le dire toi-même.","Vidéo du moment où la personne le dit."],
 ["Binôme",1,"Trouve la personne qui est allée le plus loin en 2026 et fais-lui raconter une anecdote de voyage.","Vidéo de l'anecdote."],
 ["Défi",1,"Demande à 3 personnes : « Si 2026 était un plat, ce serait quoi ? »","Vidéo des trois réponses."],
 ["Défi",2,"Imite l'hôte de la soirée pendant 20 secondes devant au moins 3 témoins.","Vidéo de l'imitation."],
@@ -265,7 +293,7 @@ const Q=[
 ["Défi",2,"Fais une pyramide de gobelets d'au moins 10 gobelets.","Photo de la pyramide."],
 ["Trio",2,"Forme un trio et prenez une photo façon pochette de groupe de rock.","La photo."],
 ["Défi",2,"Raconte une histoire avec 3 détails absurdes à quelqu'un, qui doit les retrouver.","Vidéo de l'histoire et de sa réponse."],
-["Minuit",2,"À minuit pile, sois la première personne à souhaiter la bonne année à l'hôte.","Vidéo du moment (avec l'heure si possible)."],
+["Squad",2,"Fais trinquer 6 personnes en même temps autour de toi en criant ton prénom.","Vidéo du moment."],
 ["Squad",2,"Trouve la personne la plus jeune et la plus âgée de la soirée, et fais-les trinquer ensemble.","Photo des deux qui trinquent."],
 ["Défi",2,"Lance un « ni oui ni non » avec quelqu'un et tiens 30 secondes.","Vidéo de la partie."],
 ["Discrète",3,"Écris un vœu anonyme pour 2027 et glisse-le dans la poche ou le sac de quelqu'un sans te faire voir.","Vidéo filmée par un complice du moment où tu le glisses."],
@@ -284,41 +312,91 @@ const ready=!!CONFIG.apiKey;
 if(ready){app=initializeApp(CONFIG);db=getFirestore(app);auth=getAuth(app);if(VIDEO)st=getStorage(app)}
 if(!VIDEO){$("file").accept="image/*";$("pick").textContent="Envoyer ma photo"}
 
+/* ---------- planning ---------- */
+// 31/12/2026 21h30 → 01/01/2027 6h00, heure de Paris (UTC+1)
+const START=Date.UTC(2026,11,31,20,30),END=Date.UTC(2027,0,1,5,0);
+function hash(str){let h=2166136261;for(const c of str){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function offset(){const o=+(ls.get("decalage")||0);return isFinite(o)?o:0}
+function plan(name){
+  const r=rng(hash(key(name)));const order=Q.map((_,i)=>i+1);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const out=[];let t=START+Math.floor(r()*5)*60000+Math.floor(r()*60)*1000;let k=0;
+  while(t<END){out.push({t,q:order[k%order.length]});k++;t+=(11+r()*8)*60000}
+  return out;
+}
+const now=()=>Date.now()+offset();
+let me=ls.get("prenom")||"",P=[],cur=-2,qn=0,tick=null,boardUnsub=null;
+function setName(n){me=pretty(n).slice(0,30);ls.set("prenom",me);P=plan(me);cur=-2}
+if(me)P=plan(me);
+
 /* ---------- routing ---------- */
-let qn=0,boardUnsub=null;
 function route(){
   const h=location.hash.slice(1);
-  const m=/^q(\d+)$/.exec(h);qn=m?+m[1]:0;
-  const isQ=qn>=1&&qn<=Q.length;
-  $("quest").classList.toggle("hide",!isQ);
+  if(h==="test"){ls.set("decalage",String(START+4*60000-Date.now()));cur=-2;location.hash=me?"jouer":"";return}
+  if(h==="fintest"){ls.set("decalage","0");cur=-2;location.hash=me?"jouer":"";return}
+  $("testbar").classList.toggle("hide",!offset());
+  const isP=h==="jouer"&&!!me;
+  if(h==="jouer"&&!me){location.hash="";return}
+  $("quest").classList.toggle("hide",!isP);
   $("board").classList.toggle("hide",h!=="classement");
   $("admin").classList.toggle("hide",h!=="admin");
-  $("home").classList.toggle("hide",isQ||h==="classement"||h==="admin");
+  $("home").classList.toggle("hide",isP||h==="classement"||h==="admin");
   if(h!=="classement")$("podium").classList.add("hide");
-  if(isQ)openQuest();
+  if(isP){cur=-2;update();if(!tick)tick=setInterval(update,1000)}
   if(h==="classement")startBoard();
+  if(!isP&&me&&h===""){$("who").value=me}
   window.scrollTo(0,0);
 }
 addEventListener("hashchange",route);
+$("joinForm").addEventListener("submit",e=>{e.preventDefault();const v=$("who").value.trim();if(!v)return;setName(v);unlockAudio();location.hash="jouer"});
+$("changeName").addEventListener("click",e=>{e.preventDefault();location.hash="";setTimeout(()=>{$("who").value=me;$("who").focus()},50)});
 
-/* ---------- quête ---------- */
-function openQuest(){
-  const [c,p,t,pr]=Q[qn-1];
-  $("qcat").textContent=c;$("qnum").textContent="#"+qn;$("qtext").textContent=t;
+/* ---------- défi en cours ---------- */
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+" h ":"")+String(m).padStart(h?2:1,"0")+" min "+String(x).padStart(2,"0")+" s"};
+function update(){
+  if(location.hash!=="#jouer")return;
+  const t=now();let i=-1;for(let k=0;k<P.length;k++)if(P[k].t<=t)i=k;
+  const ended=t>=END;
+  $("pwait").classList.toggle("hide",i>=0||ended);
+  $("pend").classList.toggle("hide",!ended);
+  $("pplay").classList.toggle("hide",i<0||ended);
+  if(i<0&&!ended){$("wcount").textContent=fmt(P[0].t-t).replace(/ s$/,"s");$("wtext").textContent="avant ton premier défi, "+me+". Garde la page ouverte, ton téléphone sonnera."}
+  if(i>=0&&!ended){
+    if(i!==cur){const fresh=cur!==-2;cur=i;showDefi(i,fresh)}
+    const nx=P[i+1];$("ncount").textContent=nx?fmt(nx.t-t):"– c'était le dernier !";
+  }
+}
+function showDefi(i,fresh){
+  qn=P[i].q;const [c,p,t,pr]=Q[qn-1];
+  $("qcat").textContent=c;$("qnum").textContent="Défi "+(i+1);$("qtext").textContent=t;
   $("qproof").textContent="Preuve : "+(VIDEO?pr:pr.replace(/^Vidéo ou photo/,"Photo").replace(/^Vidéo/,"Photo"));$("qpts").textContent=pts(p);
   $("qcover").classList.remove("hide");$("qopen").classList.add("hide");
   $("smsg").textContent="";$("smsg").className="msg";$("bar").classList.add("hide");
-  $("who").value=ls.get("prenom")||"";
+  $("whoLine").textContent="Envoyé au nom de "+me+".";
   const done=(ls.get("envoyees")||"").split(",").includes(String(qn));
-  if(done)msg("Tu as déjà envoyé une preuve pour cette quête. Tu peux en renvoyer une si besoin.","ok");
+  if(done)msg("Tu as déjà envoyé une preuve pour ce défi.","ok");
+  $("newbar").classList.toggle("hide",!fresh);
+  if(fresh){ring();try{navigator.vibrate&&navigator.vibrate([300,150,300,150,600])}catch{}
+    let n=0;const T=document.title,iv=setInterval(()=>{document.title=n++%2?T:"🔔 Nouveau défi !";if(n>12){clearInterval(iv);document.title=T}},800)}
 }
-$("reveal").addEventListener("click",()=>{$("qcover").classList.add("hide");const o=$("qopen");o.classList.remove("hide");const p=$("qpaper");p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop")});
+$("reveal").addEventListener("click",()=>{$("qcover").classList.add("hide");$("newbar").classList.add("hide");const o=$("qopen");o.classList.remove("hide");const p=$("qpaper");p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop")});
 function msg(t,k){const m=$("smsg");m.textContent=t;m.className="msg "+(k||"")}
 $("pick").addEventListener("click",()=>{
-  if(!$("who").value.trim()){msg("Écris d'abord ton prénom.","err");$("who").focus();return}
   if(!ready){msg("Le site n'est pas encore branché, réessaie plus tard.","err");return}
   $("file").value="";$("file").click();
 });
+
+/* ---------- son et écran ---------- */
+let actx=null,soundOn=false;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();soundOn=true;$("sound").classList.add("on");$("sound").textContent="Son activé";beep(880,.08)}catch{}}
+function beep(f,d,at=0){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.0001,actx.currentTime+at);g.gain.exponentialRampToValueAtTime(.4,actx.currentTime+at+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+at+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+at);o.stop(actx.currentTime+at+d+.05)}
+function ring(){if(!soundOn)return;[523,659,784,1047].forEach((f,i)=>beep(f,.25,i*.18));[523,659,784,1047].forEach((f,i)=>beep(f,.25,1+i*.18))}
+$("sound").addEventListener("click",unlockAudio);
+let lock=null;
+async function wake(){try{lock=await navigator.wakeLock.request("screen");$("wake").classList.add("on");$("wake").textContent="Écran gardé allumé";lock.addEventListener("release",()=>{$("wake").classList.remove("on");$("wake").textContent="Garder l'écran allumé"})}catch{$("wake").textContent="Non disponible sur ce téléphone"}}
+$("wake").addEventListener("click",wake);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if($("wake").classList.contains("on")||lock&&lock.released===false)wake();update()}});
 async function _unused_shrink(f){
   if(!f.type.startsWith("image/")||f.type==="image/gif")return f;
   try{const b=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(b.width,b.height));
@@ -342,7 +420,7 @@ $("file").addEventListener("change",async e=>{
   if(isVid&&!VIDEO){msg("Les vidéos ne sont pas encore activées : envoie une photo du moment.","err");return}
   if(!isVid&&!isImg){msg("Envoie une photo"+(VIDEO?" ou une vidéo.":"."),"err");return}
   if(isVid&&f0.size>MAXMB*1048576){msg("Vidéo trop lourde ("+Math.round(f0.size/1048576)+" Mo). Filme plus court : 30 secondes max.","err");return}
-  const name=pretty($("who").value).slice(0,30);ls.set("prenom",name);
+  const name=me;
   $("pick").disabled=true;msg(isVid?"Envoi de la vidéo…":"Préparation de la photo…");
   try{
     const base={nom:name,quete:qn,statut:"attente",cree:serverTimestamp()};
