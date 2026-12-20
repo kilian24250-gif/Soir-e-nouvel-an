@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quêtes du réveillon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2a21;--deep:#071a14;--card:#123a2e;--gold:#e9c46a;--ink:#f6f1e4;--mute:#b9c8bf;--acc:#ff6b5a;--ok:#3ccf8e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.num{font-family:Unbounded,system-ui,sans-serif;line-height:1.05;margin:0}
+button,.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--acc);color:#fff}.sec{background:transparent;color:var(--gold);border:2px solid var(--gold)}.gold{background:var(--gold);color:var(--deep)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;border-radius:14px;border:2px solid #2d5c4c;background:var(--deep);color:var(--ink)}
+.hide{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== QUÊTE ===== -->
+<style>
+#quest{min-height:100vh;display:grid;place-items:center;padding:28px 16px;background:radial-gradient(circle at 50% 0,#1c5240 0,var(--bg) 60%)}
+.card{width:100%;max-width:460px;text-align:center}
+.tag{display:inline-block;background:var(--gold);color:var(--deep);font-weight:600;padding:6px 14px;border-radius:999px;font-size:14px}
+.num{font-size:clamp(64px,22vw,116px);color:var(--gold);margin:16px 0 4px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 24px}
+.paper{background:var(--ink);color:var(--deep);border-radius:22px;padding:26px 22px;font-size:20px;line-height:1.45;text-align:start;box-shadow:0 20px 50px #0008}
+.proof{margin-top:16px;font-size:15px;background:#e9efe9;border-radius:12px;padding:10px 12px;color:#24463a}
+.pts{display:flex;justify-content:space-between;margin-top:16px;font-size:14px;font-weight:600;color:#3d5a4e;border-top:2px dashed #c9d3cc;padding-top:12px}
+.cover{background:var(--deep);border:2px dashed var(--gold);border-radius:22px;padding:38px 22px;color:var(--mute)}
+.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg);opacity:0}}
+.send{margin-top:18px;background:var(--card);border-radius:22px;padding:22px;text-align:start}
+.send h3{font-size:18px;margin-bottom:12px}
+.send label{display:block;font-weight:600;margin:0 0 6px}
+.send .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.send .row>*{flex:1 1 150px}
+.bar{height:12px;border-radius:99px;background:var(--deep);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.msg{margin:12px 0 0;font-weight:600}
+.msg.err{color:var(--acc)}.msg.ok{color:var(--ok)}
+.small{font-size:14px;color:var(--mute);margin-top:18px}
+.small a{color:var(--gold)}
+</style>
+<section id="quest" class="hide">
+  <div class="card">
+    <span class="tag" id="qcat"></span>
+    <div class="num" id="qnum"></div>
+    <p class="sub">Quête secrète · ne la montre à personne</p>
+    <div class="cover" id="qcover">
+      <p style="margin:0 0 20px">Vérifie que personne ne regarde ton écran…</p>
+      <button class="pri" id="reveal">Révéler ma quête</button>
+    </div>
+    <div id="qopen" class="hide">
+      <div class="paper" id="qpaper">
+        <div id="qtext"></div>
+        <div class="proof" id="qproof"></div>
+        <div class="pts"><span id="qpts"></span><span>Validé par l'hôte</span></div>
+      </div>
+      <div class="send" id="sendbox">
+        <h3>Valider le défi</h3>
+        <label for="who">Ton prénom</label>
+        <input id="who" maxlength="30" autocomplete="given-name" placeholder="Ex. Léa">
+        <input type="file" id="file" accept="image/*,video/*" class="hide">
+        <div class="row">
+          <button class="gold" id="pick">Envoyer ma photo ou vidéo</button>
+        </div>
+        <div class="bar hide" id="bar"><i id="barfill"></i></div>
+        <p class="msg" id="smsg" role="status"></p>
+      </div>
+      <p class="small" id="hint">Vidéo courte, 30 secondes max. Seul l'hôte voit les preuves.<br><a href="#classement">Voir le classement</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACCUEIL ===== -->
+<style>
+#home header{background:var(--deep);padding:56px 16px 46px;text-align:center}
+#home h1{font-size:clamp(34px,8vw,52px);font-weight:800}
+#home h1 span{display:block;color:var(--gold)}
+.lede{max-width:560px;margin:18px auto 0;color:var(--mute);font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;padding:36px 0}
+.step{background:var(--card);border-radius:18px;padding:22px}
+.step b{font-family:Unbounded,sans-serif;color:var(--gold);font-size:28px;display:block;margin-bottom:6px}
+.step p{margin:0;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding-bottom:50px}
+</style>
+<section id="home">
+  <header>
+    <h1>Quêtes du réveillon<span>40 missions secrètes</span></h1>
+    <p class="lede">Des QR codes sont cachés partout. Chacun cache une quête différente : trouve-les, accomplis-les et envoie ta preuve avant minuit.</p>
+  </header>
+  <div class="wrap">
+    <div class="steps">
+      <div class="step"><b>1</b><p>Trouve un QR code caché et scanne-le avec l'appareil photo de ton téléphone.</p></div>
+      <div class="step"><b>2</b><p>Révèle ta quête en secret. Certaines se font seul, d'autres en binôme, trio ou squad.</p></div>
+      <div class="step"><b>3</b><p>Fais-la, puis touche « Valider le défi » et envoie ta photo ou vidéo.</p></div>
+      <div class="step"><b>4</b><p>L'hôte valide les preuves. Le podium est révélé juste avant minuit.</p></div>
+    </div>
+    <div class="links"><a class="btn gold" href="#classement">Voir le classement</a><a class="btn sec" href="#admin">Espace hôte</a></div>
+  </div>
+</section>
+
+<!-- ===== CLASSEMENT ===== -->
+<style>
+#board{min-height:100vh;padding:40px 16px 60px;background:radial-gradient(circle at 50% 0,#1c5240 0,var(--bg) 55%)}
+#board h1{font-size:clamp(32px,6vw,60px);text-align:center;font-weight:800}
+#board h1 span{color:var(--gold)}
+.blist{max-width:900px;margin:30px auto 0;display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:3em minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:12px 18px;font-size:clamp(18px,2.6vw,28px)}
+.brow .r{font-family:Unbounded,sans-serif;color:var(--gold)}
+.brow .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.brow .p{font-family:Unbounded,sans-serif}
+.brow .p small{font:14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.brow .barx{grid-column:2/4;height:6px;border-radius:9px;background:var(--deep);overflow:hidden}
+.brow .barx i{display:block;height:100%;background:var(--gold)}
+.empty{text-align:center;color:var(--mute);margin-top:40px;font-size:20px}
+.upd{text-align:center;color:var(--mute);font-size:14px;margin-top:20px}
+</style>
+<section id="board" class="hide">
+  <h1>Le <span>classement</span></h1>
+  <div class="blist" id="blist"></div>
+  <p class="empty hide" id="bempty">Aucun défi validé pour l'instant. À vous de jouer !</p>
+  <p class="upd" id="bupd">Mise à jour en direct</p>
+</section>
+
+<!-- ===== PODIUM ===== -->
+<style>
+#podium{position:fixed;inset:0;z-index:20;background:var(--deep);display:grid;place-items:center;padding:20px;overflow:auto}
+#podium h1{font-size:clamp(30px,6vw,64px);text-align:center;color:var(--gold);margin-bottom:28px;font-weight:800}
+.stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;width:min(100%,900px)}
+.step3{text-align:center;opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.2,1.3,.4,1)}
+.step3.on{opacity:1;transform:none}
+.step3 .nm{font-family:Unbounded,sans-serif;font-size:clamp(18px,3.4vw,38px);font-weight:800;overflow-wrap:anywhere}
+.step3 .sc{color:var(--mute);margin:4px 0 10px}
+.step3 .lot{background:var(--card);color:var(--gold);border-radius:12px;padding:8px;margin-bottom:10px;font-weight:600;font-size:clamp(13px,1.8vw,18px)}
+.block{border-radius:16px 16px 0 0;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-size:clamp(40px,8vw,90px);font-weight:800;color:var(--deep)}
+.s1 .block{background:var(--gold);height:clamp(160px,30vh,280px)}
+.s2 .block{background:#d7dcd9;height:clamp(110px,21vh,200px)}
+.s3 .block{background:#d99a6c;height:clamp(80px,15vh,140px)}
+#pnext{margin-top:28px}
+</style>
+<div id="podium" class="hide">
+  <div style="width:100%;display:grid;justify-items:center">
+    <h1>Le podium 2026</h1>
+    <div class="stage">
+      <div class="step3 s2" id="p2"><div class="nm"></div><div class="sc"></div><div class="lot"></div><div class="block">2</div></div>
+      <div class="step3 s1" id="p1"><div class="nm"></div><div class="sc"></div><div class="lot"></div><div class="block">1</div></div>
+      <div class="step3 s3" id="p3"><div class="nm"></div><div class="sc"></div><div class="lot"></div><div class="block">3</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<style>
+#admin{padding:28px 0 70px}
+#admin h1{font-size:clamp(28px,6vw,40px);font-weight:800;margin-bottom:6px}
+.abar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{background:var(--card);color:var(--ink);min-height:44px}
+.tabs button.on{background:var(--gold);color:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.sub-card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.media{background:#000;aspect-ratio:3/4;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.media img,.media video{width:100%;height:100%;object-fit:contain}
+.sub-card .in{padding:14px 16px;display:grid;gap:6px}
+.sub-card .who{font-weight:600;font-size:18px}
+.sub-card .qt{font-size:14px;color:var(--mute)}
+.sub-card .acts{display:flex;gap:8px;margin-top:6px}
+.sub-card .acts button{flex:1;min-height:46px;padding:0 10px}
+.okb{background:var(--ok);color:#06281b}.nob{background:#3a1d1d;color:#ffb4aa}
+.st{font-weight:600;font-size:14px}
+.panel{background:var(--card);border-radius:18px;padding:20px;margin-top:28px}
+.panel h3{font-size:18px;margin-bottom:12px}
+.lots{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.lots label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+</style>
+<section id="admin" class="hide">
+  <div class="wrap">
+    <h1>Espace hôte</h1>
+    <p class="muted" id="alog">Connecte-toi avec ton compte Google pour voir et valider les preuves.</p>
+    <div class="abar">
+      <button class="gold" id="login">Se connecter avec Google</button>
+      <button class="sec hide" id="logout">Se déconnecter</button>
+      <a class="btn sec" href="#classement">Classement (télé)</a>
+    </div>
+    <div id="adm" class="hide">
+      <div class="tabs" id="tabs">
+        <button data-t="attente" class="on">À valider <span id="c-attente"></span></button>
+        <button data-t="ok">Validés <span id="c-ok"></span></button>
+        <button data-t="non">Refusés <span id="c-non"></span></button>
+      </div>
+      <div class="grid" id="subs" style="margin-top:16px"></div>
+      <p class="muted hide" id="noSubs" style="margin-top:16px">Rien ici pour l'instant.</p>
+
+      <div class="panel">
+        <h3>Lots du podium</h3>
+        <div class="lots">
+          <div><label for="lot1">1re place</label><input id="lot1" maxlength="60" placeholder="Ex. une bouteille de champagne"></div>
+          <div><label for="lot2">2e place</label><input id="lot2" maxlength="60"></div>
+          <div><label for="lot3">3e place</label><input id="lot3" maxlength="60"></div>
+        </div>
+        <div class="abar"><button class="gold" id="saveLots">Enregistrer les lots</button><span class="st" id="lotMsg"></span></div>
+      </div>
+
+      <div class="panel">
+        <h3>Révéler le podium</h3>
+        <p class="muted" style="margin:0 0 12px">Ouvre le classement sur la télé, puis lance la révélation d'ici : 3e, 2e puis 1er apparaissent sur l'écran.</p>
+        <div class="abar"><button class="pri" id="revealPod">Lancer le podium</button><button class="sec" id="hidePod">Revenir au classement</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getFirestore,collection,addDoc,doc,getDoc,setDoc,updateDoc,onSnapshot,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getStorage,ref,uploadBytesResumable,getDownloadURL} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+const CONFIG={apiKey:"AIzaSyBEAJaGiM-fUBkmMZez90zc8mgO8bzY7fM",authDomain:"soiree-nouvel-an.firebaseapp.com",projectId:"soiree-nouvel-an",storageBucket:"soiree-nouvel-an.firebasestorage.app",messagingSenderId:"884968882795",appId:"1:884968882795:web:3021fecfb2c8c68c13e72e"};
+const ADMIN="kilian24250@gmail.com";
+const MAXMB=100;
+const VIDEO=true;
+
+const Q=[
+["Discrète",2,"Fais dire « ananas » à trois personnes différentes, sans jamais prononcer le mot toi-même.","Filme discrètement au moins une des trois personnes en train de le dire."],
+["Discrète",2,"Échange un accessoire (bijou, chapeau, lunettes…) avec quelqu'un sans lui expliquer pourquoi.","Photo de toi avec l'accessoire de l'autre."],
+["Binôme",2,"Trouve la personne dont l'anniversaire est le plus proche du tien. Faites ensemble un selfie « jumeaux » en prenant exactement la même pose.","Le selfie."],
+["Photo",2,"Prends un selfie avec 5 personnes qui font toutes une grimace différente.","Le selfie, 5 grimaces bien visibles."],
+["Discrète",1,"Fais-toi raconter la pire résolution de nouvel an de quelqu'un, sans poser la question directement.","Vidéo de la personne qui raconte sa résolution."],
+["Défi",3,"Porte un toast improvisé d'au moins 30 secondes à un objet totalement banal (le frigo, une chaise, une plante…).","Vidéo du toast, avec un public."],
+["Discrète",2,"Glisse le mot « paradoxalement » dans une conversation sans que personne ne relève.","Vidéo du moment où tu le places."],
+["Minuit",3,"Invente une poignée de main secrète avec quelqu'un et faites-la devant tout le monde.","Vidéo de la poignée de main en entier."],
+["Trio",2,"Forme un trio avec les deux personnes que tu connais le moins et trouvez trois points communs improbables.","Vidéo de vous trois qui annoncez vos points communs."],
+["Discrète",2,"Fais en sorte que quelqu'un te serve à boire sans le lui demander directement.","Vidéo ou photo du moment où on te sert."],
+["Photo",3,"Recrée un tableau célèbre en photo avec deux complices.","La photo, plus le nom du tableau à l'hôte."],
+["Défi",3,"Lance une danse de groupe et entraîne au moins 4 personnes avec toi.","Vidéo de la danse, 5 danseurs visibles."],
+["Défi",1,"Fais signer 6 personnes sur une feuille ou une serviette.","Photo des 6 signatures."],
+["Discrète",2,"Fais croire à quelqu'un que tu as un talent caché très précis, puis avoue tout.","Vidéo de sa réaction quand tu avoues."],
+["Défi",2,"Mime ton meilleur souvenir de 2026 jusqu'à ce que quelqu'un devine.","Vidéo du mime et de la bonne réponse."],
+["Binôme",1,"Trouve quelqu'un qui porte la même couleur que toi et prenez une photo assortie.","La photo de vous deux."],
+["Minuit",2,"Écris trois prédictions pour l'année 2027 de quelqu'un et lis-les-lui à voix haute.","Vidéo de la lecture."],
+["Discrète",3,"Entre dans une conversation et amène le sujet sur les pingouins sans que ça paraisse bizarre.","Vidéo de la conversation qui parle de pingouins."],
+["Photo",2,"Fais une photo de groupe où tout le monde regarde ailleurs que l'objectif.","La photo, au moins 5 personnes."],
+["Défi",1,"Fais un compliment sincère à 3 personnes différentes.","Vidéo d'au moins un des compliments."],
+["Squad",3,"Rassemble une squad de 4, inventez un nom d'équipe et un cri de guerre.","Vidéo du cri de guerre en entier."],
+["Discrète",2,"Fais dire « bonne année » à quelqu'un avant minuit, sans le dire toi-même.","Vidéo du moment où la personne le dit."],
+["Binôme",1,"Trouve la personne qui est allée le plus loin en 2026 et fais-lui raconter une anecdote de voyage.","Vidéo de l'anecdote."],
+["Défi",1,"Demande à 3 personnes : « Si 2026 était un plat, ce serait quoi ? »","Vidéo des trois réponses."],
+["Défi",2,"Imite l'hôte de la soirée pendant 20 secondes devant au moins 3 témoins.","Vidéo de l'imitation."],
+["Squad",2,"Organise un tournoi de pierre-feuille-ciseaux à 4 joueurs et filme la finale.","Vidéo de la finale."],
+["Discrète",2,"Parle avec un accent inventé pendant toute une conversation, sans te faire griller.","Vidéo d'un bout de la conversation."],
+["Photo",1,"Photographie l'objet le plus improbable de la maison et pose à côté comme si c'était un trophée.","La photo avec l'objet."],
+["Binôme",3,"Trouve un binôme et créez une chorégraphie de 10 secondes.","Vidéo de la chorégraphie."],
+["Défi",3,"Fais applaudir toute la pièce pour une raison que tu inventes.","Vidéo des applaudissements."],
+["Défi",1,"Récolte les résolutions de 4 personnes.","Vidéo ou photo d'une liste avec leurs 4 résolutions."],
+["Défi",2,"Fais une pyramide de gobelets d'au moins 10 gobelets.","Photo de la pyramide."],
+["Trio",2,"Forme un trio et prenez une photo façon pochette de groupe de rock.","La photo."],
+["Défi",2,"Raconte une histoire avec 3 détails absurdes à quelqu'un, qui doit les retrouver.","Vidéo de l'histoire et de sa réponse."],
+["Minuit",2,"À minuit pile, sois la première personne à souhaiter la bonne année à l'hôte.","Vidéo du moment (avec l'heure si possible)."],
+["Squad",2,"Trouve la personne la plus jeune et la plus âgée de la soirée, et fais-les trinquer ensemble.","Photo des deux qui trinquent."],
+["Défi",2,"Lance un « ni oui ni non » avec quelqu'un et tiens 30 secondes.","Vidéo de la partie."],
+["Discrète",3,"Écris un vœu anonyme pour 2027 et glisse-le dans la poche ou le sac de quelqu'un sans te faire voir.","Vidéo filmée par un complice du moment où tu le glisses."],
+["Squad",3,"Forme une squad de 5 et prenez une photo où vos corps dessinent « 2027 ».","La photo."],
+["Défi",3,"Fais un discours de remise de prix de 30 secondes, comme aux Oscars, pour quelqu'un de la soirée.","Vidéo du discours."]
+];
+
+const $=i=>document.getElementById(i);
+const pts=p=>p+(p>1?" points":" point");
+const key=n=>n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+const pretty=n=>n.trim().replace(/\s+/g," ").replace(/^./,c=>c.toUpperCase());
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+let app,db,st,auth;
+const ready=!!CONFIG.apiKey;
+if(ready){app=initializeApp(CONFIG);db=getFirestore(app);auth=getAuth(app);if(VIDEO)st=getStorage(app)}
+if(!VIDEO){$("file").accept="image/*";$("pick").textContent="Envoyer ma photo"}
+
+/* ---------- routing ---------- */
+let qn=0,boardUnsub=null;
+function route(){
+  const h=location.hash.slice(1);
+  const m=/^q(\d+)$/.exec(h);qn=m?+m[1]:0;
+  const isQ=qn>=1&&qn<=Q.length;
+  $("quest").classList.toggle("hide",!isQ);
+  $("board").classList.toggle("hide",h!=="classement");
+  $("admin").classList.toggle("hide",h!=="admin");
+  $("home").classList.toggle("hide",isQ||h==="classement"||h==="admin");
+  if(h!=="classement")$("podium").classList.add("hide");
+  if(isQ)openQuest();
+  if(h==="classement")startBoard();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* ---------- quête ---------- */
+function openQuest(){
+  const [c,p,t,pr]=Q[qn-1];
+  $("qcat").textContent=c;$("qnum").textContent="#"+qn;$("qtext").textContent=t;
+  $("qproof").textContent="Preuve : "+(VIDEO?pr:pr.replace(/^Vidéo ou photo/,"Photo").replace(/^Vidéo/,"Photo"));$("qpts").textContent=pts(p);
+  $("qcover").classList.remove("hide");$("qopen").classList.add("hide");
+  $("smsg").textContent="";$("smsg").className="msg";$("bar").classList.add("hide");
+  $("who").value=ls.get("prenom")||"";
+  const done=(ls.get("envoyees")||"").split(",").includes(String(qn));
+  if(done)msg("Tu as déjà envoyé une preuve pour cette quête. Tu peux en renvoyer une si besoin.","ok");
+}
+$("reveal").addEventListener("click",()=>{$("qcover").classList.add("hide");const o=$("qopen");o.classList.remove("hide");const p=$("qpaper");p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop")});
+function msg(t,k){const m=$("smsg");m.textContent=t;m.className="msg "+(k||"")}
+$("pick").addEventListener("click",()=>{
+  if(!$("who").value.trim()){msg("Écris d'abord ton prénom.","err");$("who").focus();return}
+  if(!ready){msg("Le site n'est pas encore branché, réessaie plus tard.","err");return}
+  $("file").value="";$("file").click();
+});
+async function _unused_shrink(f){
+  if(!f.type.startsWith("image/")||f.type==="image/gif")return f;
+  try{const b=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(b.width,b.height));
+    const c=document.createElement("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+    c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(x=>r(x||f),"image/jpeg",.82));}catch{return f}
+}
+async function toDataURL(f){
+  const b=await createImageBitmap(f);let side=1280,q=.8,out="";
+  for(let i=0;i<6;i++){
+    const s=Math.min(1,side/Math.max(b.width,b.height));
+    const c=document.createElement("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+    c.getContext("2d").drawImage(b,0,0,c.width,c.height);
+    out=c.toDataURL("image/jpeg",q);if(out.length<700000)return out;side*=.8;q=Math.max(.5,q-.08);
+  }
+  return out;
+}
+$("file").addEventListener("change",async e=>{
+  const f0=e.target.files&&e.target.files[0];if(!f0)return;
+  const isVid=f0.type.startsWith("video/"),isImg=f0.type.startsWith("image/")||/\.(heic|heif|jpe?g|png|webp)$/i.test(f0.name);
+  if(isVid&&!VIDEO){msg("Les vidéos ne sont pas encore activées : envoie une photo du moment.","err");return}
+  if(!isVid&&!isImg){msg("Envoie une photo"+(VIDEO?" ou une vidéo.":"."),"err");return}
+  if(isVid&&f0.size>MAXMB*1048576){msg("Vidéo trop lourde ("+Math.round(f0.size/1048576)+" Mo). Filme plus court : 30 secondes max.","err");return}
+  const name=pretty($("who").value).slice(0,30);ls.set("prenom",name);
+  $("pick").disabled=true;msg(isVid?"Envoi de la vidéo…":"Préparation de la photo…");
+  try{
+    const base={nom:name,quete:qn,statut:"attente",cree:serverTimestamp()};
+    if(isImg){
+      const data=await toDataURL(f0);
+      $("bar").classList.remove("hide");$("barfill").style.width="40%";msg("Envoi de la photo…");
+      const m=await addDoc(collection(db,"medias"),{data});
+      $("barfill").style.width="90%";
+      await addDoc(collection(db,"preuves"),{...base,type:"photo",media:m.id});
+    }else{
+      const ext=((f0.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,5))||"mp4";
+      const path="preuves/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+      $("bar").classList.remove("hide");$("barfill").style.width="0";
+      const task=uploadBytesResumable(ref(st,path),f0,{contentType:f0.type||"video/mp4"});
+      await new Promise((res,rej)=>task.on("state_changed",s=>{const p=s.totalBytes?s.bytesTransferred/s.totalBytes*100:0;$("barfill").style.width=p+"%";msg("Envoi… "+Math.round(p)+" %")},rej,res));
+      await addDoc(collection(db,"preuves"),{...base,type:"video",chemin:path});
+    }
+    $("barfill").style.width="100%";
+    const sent=new Set((ls.get("envoyees")||"").split(",").filter(Boolean));sent.add(String(qn));ls.set("envoyees",[...sent].join(","));
+    msg("Preuve envoyée ! L'hôte va la regarder. Les points arrivent au classement une fois validés.","ok");
+  }catch(err){console.error(err);msg("L'envoi a échoué. Vérifie ta connexion et réessaie.","err")}
+  finally{$("pick").disabled=false}
+});
+
+/* ---------- classement ---------- */
+let pub={classement:[],lots:["","",""],podium:false};
+function startBoard(){
+  if(!ready){$("bempty").classList.remove("hide");$("bempty").textContent="Le classement arrive bientôt.";return}
+  if(boardUnsub)return;
+  boardUnsub=onSnapshot(doc(db,"public","scores"),s=>{pub=Object.assign({classement:[],lots:["","",""],podium:false},s.exists()?s.data():{});drawBoard()},e=>console.error(e));
+}
+function drawBoard(){
+  const L=pub.classement||[],max=Math.max(1,...L.map(x=>x.points));
+  const box=$("blist");box.textContent="";
+  L.forEach((x,i)=>{
+    const r=document.createElement("div");r.className="brow";
+    const a=document.createElement("span");a.className="r";a.textContent=(i+1);
+    const n=document.createElement("span");n.className="n";n.textContent=x.nom;
+    const p=document.createElement("span");p.className="p";p.textContent=x.points;
+    const sm=document.createElement("small");sm.textContent=x.defis+(x.defis>1?" défis":" défi");p.append(sm);
+    const b=document.createElement("div");b.className="barx";const bi=document.createElement("i");bi.style.width=(x.points/max*100)+"%";b.append(bi);
+    r.append(a,n,p,b);box.append(r);
+  });
+  $("bempty").classList.toggle("hide",L.length>0);
+  showPodium(!!pub.podium);
+}
+let podTimers=[];
+function showPodium(on){
+  const P=$("podium");podTimers.forEach(clearTimeout);podTimers=[];
+  if(!on||location.hash!=="#classement"){P.classList.add("hide");return}
+  const L=pub.classement||[],lots=pub.lots||[];
+  [1,2,3].forEach(k=>{const el=$("p"+k),x=L[k-1];el.classList.remove("on");
+    el.querySelector(".nm").textContent=x?x.nom:"—";
+    el.querySelector(".sc").textContent=x?pts(x.points):"";
+    const lt=el.querySelector(".lot");lt.textContent=lots[k-1]||"";lt.classList.toggle("hide",!lots[k-1]);});
+  P.classList.remove("hide");
+  [[3,800],[2,3800],[1,7300]].forEach(([k,t])=>podTimers.push(setTimeout(()=>$("p"+k).classList.add("on"),t)));
+}
+
+/* ---------- admin ---------- */
+let subs=[],tab="attente",subUnsub=null;const urls={};
+$("login").addEventListener("click",async()=>{if(!ready)return;try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("alog").textContent="Connexion impossible : "+(e.code||e.message)}});
+$("logout").addEventListener("click",()=>signOut(auth));
+if(ready)onAuthStateChanged(auth,u=>{
+  const ok=u&&u.email===ADMIN;
+  $("login").classList.toggle("hide",!!u);$("logout").classList.toggle("hide",!u);$("adm").classList.toggle("hide",!ok);
+  $("alog").textContent=!u?"Connecte-toi avec ton compte Google pour voir et valider les preuves.":ok?"Connecté : "+u.email:"Ce compte n'est pas celui de l'hôte.";
+  if(ok&&!subUnsub){
+    subUnsub=onSnapshot(query(collection(db,"preuves"),orderBy("cree","desc")),s=>{subs=s.docs.map(d=>({id:d.id,...d.data()}));drawSubs()},e=>{console.error(e);$("alog").textContent="Erreur de lecture : "+e.code});
+    onSnapshot(doc(db,"public","scores"),s=>{if(!s.exists())return;pub=Object.assign(pub,s.data());const l=pub.lots||[];["lot1","lot2","lot3"].forEach((id,i)=>{if(document.activeElement!==$(id))$(id).value=l[i]||""})});
+  }
+  if(!ok&&subUnsub){subUnsub();subUnsub=null}
+});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));drawSubs()});
+function drawSubs(){
+  ["attente","ok","non"].forEach(t=>$("c-"+t).textContent="("+subs.filter(s=>s.statut===t).length+")");
+  const L=subs.filter(s=>s.statut===tab);
+  const g=$("subs");
+  const keep=new Set(L.map(s=>s.id));
+  [...g.children].forEach(c=>{if(!keep.has(c.dataset.id))c.remove()});
+  L.forEach((s,i)=>{
+    let c=g.querySelector(`[data-id="${s.id}"]`);
+    if(!c){c=card(s)}
+    if(g.children[i]!==c)g.insertBefore(c,g.children[i]||null);
+  });
+  $("noSubs").classList.toggle("hide",L.length>0);
+}
+function card(s){
+  const c=document.createElement("div");c.className="sub-card";c.dataset.id=s.id;
+  const m=document.createElement("div");m.className="media";m.textContent="Chargement…";
+  const load=u=>{m.textContent="";const el=document.createElement(s.type==="video"?"video":"img");el.src=u;if(s.type==="video"){el.controls=true;el.playsInline=true;el.preload="metadata"}else el.alt="Preuve de "+s.nom;m.append(el)};
+  const k=s.media||s.chemin;
+  if(urls[k])load(urls[k]);
+  else if(s.media)getDoc(doc(db,"medias",s.media)).then(d=>{const u=d.exists()?d.data().data:"";if(!/^data:image\/jpeg;base64,/.test(u))throw 0;urls[k]=u;load(u)}).catch(()=>m.textContent="Photo introuvable");
+  else if(st)getDownloadURL(ref(st,s.chemin)).then(u=>{urls[k]=u;load(u)}).catch(()=>m.textContent="Fichier introuvable");
+  else m.textContent="Vidéo indisponible";
+  const q=Q[s.quete-1]||["?",0,"?"];
+  const inn=document.createElement("div");inn.className="in";
+  const w=document.createElement("div");w.className="who";w.textContent=s.nom;
+  const qt=document.createElement("div");qt.className="qt";qt.textContent="#"+s.quete+" · "+pts(q[1])+" · "+q[2];
+  const a=document.createElement("div");a.className="acts";
+  const ok=document.createElement("button");ok.className="okb";ok.textContent=s.statut==="ok"?"Validé":"✓ Valider";
+  const no=document.createElement("button");no.className="nob";no.textContent=s.statut==="non"?"Refusé":"✕ Refuser";
+  ok.disabled=s.statut==="ok";no.disabled=s.statut==="non";
+  ok.onclick=()=>setStatus(s.id,"ok",ok,no);no.onclick=()=>setStatus(s.id,"non",ok,no);
+  a.append(ok,no);inn.append(w,qt,a);c.append(m,inn);
+  if(s.statut!=="attente"){const u=document.createElement("button");u.className="sec";u.textContent="Remettre à valider";u.style.minHeight="40px";u.onclick=()=>setStatus(s.id,"attente",ok,no);inn.append(u)}
+  return c;
+}
+async function setStatus(id,v,...btns){
+  btns.forEach(b=>b.disabled=true);
+  try{await updateDoc(doc(db,"preuves",id),{statut:v});const s=subs.find(x=>x.id===id);if(s)s.statut=v;
+    const el=$("subs").querySelector(`[data-id="${id}"]`);if(el)el.remove();
+    await pushScores();drawSubs();}
+  catch(e){console.error(e);alertBox("Échec : "+(e.code||e.message));btns.forEach(b=>b.disabled=false)}
+}
+function alertBox(t){$("alog").textContent=t}
+function scores(){
+  const m=new Map();
+  subs.filter(s=>s.statut==="ok").forEach(s=>{
+    const k=key(s.nom);if(!m.has(k))m.set(k,{nom:pretty(s.nom),q:new Set()});m.get(k).q.add(s.quete)});
+  return [...m.values()].map(x=>({nom:x.nom,defis:x.q.size,points:[...x.q].reduce((a,n)=>a+((Q[n-1]||[0,0])[1]),0)})).sort((a,b)=>b.points-a.points||b.defis-a.defis||a.nom.localeCompare(b.nom));
+}
+async function pushScores(extra){
+  await setDoc(doc(db,"public","scores"),Object.assign({classement:scores(),lots:pub.lots||["","",""],podium:!!pub.podium,maj:serverTimestamp()},extra||{}));
+}
+$("saveLots").addEventListener("click",async()=>{const l=["lot1","lot2","lot3"].map(i=>$(i).value.trim().slice(0,60));pub.lots=l;try{await pushScores({lots:l});$("lotMsg").textContent="Lots enregistrés"}catch(e){$("lotMsg").textContent="Échec : "+e.code}});
+$("revealPod").addEventListener("click",async()=>{pub.podium=false;await pushScores({podium:false});pub.podium=true;await pushScores({podium:true});$("lotMsg").textContent=""});
+$("hidePod").addEventListener("click",async()=>{pub.podium=false;await pushScores({podium:false})});
+
+route();
+</script>
+</body>
+</html>
