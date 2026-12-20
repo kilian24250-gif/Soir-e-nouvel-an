@@ -56,7 +56,7 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 .join{max-width:460px;margin:32px auto 0;background:var(--card);border-radius:22px;padding:22px;display:grid;gap:10px}
 .join label{font-weight:600}
 </style>
-<div id="testbar" class="hide" style="position:sticky;top:0;z-index:30;background:#ff6b5a;color:#fff;text-align:center;padding:8px;font-weight:600;font-size:14px">Mode test : l'horloge est avancée au soir du 31 · <a href="#fintest" style="color:#fff">quitter le test</a></div>
+<div id="testbar" class="hide" style="position:sticky;top:0;z-index:30;background:#ff6b5a;color:#fff;text-align:center;padding:8px;font-weight:600;font-size:14px">Mode test · <button id="nextTest" style="min-height:34px;padding:0 14px;background:#fff;color:#ff6b5a;font-size:14px;margin:0 6px">Défi suivant</button> · <a href="#fintest" style="color:#fff">quitter le test</a></div>
 <section id="quest" class="hide">
   <div class="card">
     <div id="pwait" class="hide">
@@ -409,6 +409,11 @@ function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAud
 function beep(f,d,at=0){if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.0001,actx.currentTime+at);g.gain.exponentialRampToValueAtTime(.4,actx.currentTime+at+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+at+d);o.connect(g).connect(actx.destination);o.start(actx.currentTime+at);o.stop(actx.currentTime+at+d+.05)}
 function ring(){if(!soundOn)return;[523,659,784,1047].forEach((f,i)=>beep(f,.25,i*.18));[523,659,784,1047].forEach((f,i)=>beep(f,.25,1+i*.18))}
 $("sound").addEventListener("click",unlockAudio);
+$("nextTest").addEventListener("click",()=>{
+  if(location.hash!=="#jouer"){location.hash="jouer";return}
+  const nx=P[cur+1]||P[0];if(!nx)return;
+  ls.set("decalage",String(nx.t+1000-Date.now()));update();
+});
 let lock=null;
 async function wake(){try{lock=await navigator.wakeLock.request("screen");$("wake").classList.add("on");$("wake").textContent="Écran gardé allumé";lock.addEventListener("release",()=>{$("wake").classList.remove("on");$("wake").textContent="Garder l'écran allumé"})}catch{$("wake").textContent="Non disponible sur ce téléphone"}}
 $("wake").addEventListener("click",wake);
