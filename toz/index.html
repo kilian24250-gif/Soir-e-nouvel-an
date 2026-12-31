@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TOZ du réveillon</title>
-<meta name="claude:search" content="Jeu d'alcool de nouvel an pour adultes, à jouer sur un seul téléphone. On entre les prénoms, on fait glisser une carte du cercle, on fait l'action ou on refuse et on prend des TOZ. Modes classique, mixte et chaud, façon cercle de la mort ou action ou vérité. Vert profond, or et corail.">
+<meta name="claude:search" content="Jeu d'alcool de nouvel an pour adultes, à jouer sur un seul téléphone. On entre les prénoms, on fait glisser une carte du cercle, on fait l'action ou on refuse et on prend des TOZ. Modes classique, mixte et chaud, façon cercle de la mort ou action ou vérité. Vert profond, or et corail, avec une carte ultime violette et dorée unique.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +70,7 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
       <li><b>1 toz = 1 gorgée</b>, de ce que tu veux. Sans alcool, ça compte aussi.</li>
       <li><b>Tu refuses une carte ?</b> Tu prends les toz affichés.</li>
       <li><b>La personne visée ne veut pas ?</b> On change de carte, personne ne prend rien.</li>
+      <li><b>La carte ultime</b> est cachée dans le paquet. Une seule, à 17 toz.</li>
     </ul>
     <button class="pri go" id="start">On a tous 18 ans, on joue</button>
     <p id="err" role="status"></p>
@@ -114,6 +115,19 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 .face p{margin:0;font-size:21px;line-height:1.4;white-space:pre-line;font-weight:600;text-wrap:balance}
 .face p b{color:var(--hot)}.face.hot p b{color:#ffe39a}
 #timer{margin:18px auto 0;border:2px solid currentColor;min-width:150px;font-variant-numeric:tabular-nums}
+.veil.ult{background:radial-gradient(circle at 50% 45%,#5a1fa8 0,#1c0838 55%,#0c0319 100%)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.face.u{color:#fff;overflow:hidden;border:5px solid transparent;background:radial-gradient(circle at 50% 35%,#7a2fd6,#3b0f78 75%) padding-box,conic-gradient(from var(--a),#a8781f,#fff3c4,#e9c46a,#8a5d12,#ffe39a,#a8781f,#fff3c4,#a8781f) border-box;animation:ultin .9s cubic-bezier(.2,1.3,.4,1),turn 3s linear infinite,glow 1.8s ease-in-out infinite alternate}
+.face.u::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,#fff0 44%,#fff3c488 50%,#fff0 56%);animation:shine 2.8s ease-in-out infinite;pointer-events:none}
+.u .idx,.u .kind{color:#ffd873;opacity:1}
+.face.u p{font-size:19px}.face.u p b{color:#ffe39a}
+.face.u strong{display:block;font:800 27px/1.12 Unbounded,sans-serif;color:#ffd873;margin-bottom:16px}
+.face.u small{display:block;margin-top:14px;font-size:14px;color:#e6d6ff}
+@keyframes ultin{from{transform:perspective(900px) rotateY(540deg) scale(.2)}}
+@keyframes turn{to{--a:360deg}}
+@keyframes glow{from{box-shadow:0 0 24px #e9c46a66}to{box-shadow:0 0 70px #e9c46acc,0 0 130px #8a3ff099}}
+@keyframes shine{from{transform:translateX(-60%)}60%,to{transform:translateX(60%)}}
 .acts{width:min(100%,360px);display:grid;gap:10px}
 .acts .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acts button{min-height:56px;padding:0 10px}
@@ -122,6 +136,7 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 #splash{z-index:30;background:var(--acc);color:#2a0705;text-align:center;gap:0;border-radius:0;width:100%}
 #splash strong{font:800 clamp(84px,29vw,190px)/1 Unbounded,sans-serif;letter-spacing:-.05em;animation:slam .35s cubic-bezier(.2,1.6,.4,1)}
 #splash span{font:500 20px/1.4 Unbounded,sans-serif;margin-top:14px}
+#splash.u{background:radial-gradient(circle,#7a2fd6,#2a0a57);color:#ffd873}
 @keyframes slam{from{transform:scale(2.4) rotate(-12deg);opacity:0}}
 .panel{width:min(100%,440px);background:var(--card);border-radius:24px;padding:22px}
 .panel h3{font-size:18px;font-weight:500;margin:22px 0 10px}.panel h3:first-child{margin-top:0}
@@ -137,6 +152,7 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
   <div class="face" id="face"></div>
   <div class="acts" id="acts"></div>
 </div>
+<canvas id="fx" class="hide" aria-hidden="true"></canvas>
 <button class="veil hide" id="splash"><strong>TOZ</strong><span id="splashT"></span></button>
 <div class="veil hide" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
   <div class="panel">
@@ -165,10 +181,10 @@ const SOFT=[
 ...[2,5,6].map(n=>['K',`Tous les mecs prennent ${n} toz`]),
 ...[2,3,5,6].map(n=>[''+n,`Prends ${n} toz`]),
 ...[2,3,4,6].map(n=>[''+n,`Distribue ${n} toz`]),
-...[1,2].map(()=>['8',"Choisis un partenaire : vous prenez tous les TOZ ensemble. Déjà en duo ? Ajoute quelqu'un à votre groupe"]),
+...[1,2].map(()=>['8',"Choisis un partenaire : vous prenez tous les TOZ ensemble. Déjà en duo ? Ajoute quelqu'un à votre groupe.\nPour sceller l'alliance : 1 toz chacun"]),
 ...[4,9].map(n=>['7',`Levez tous la main ! Le dernier à le faire prend ${n} toz`]),
 ...[1,5].map(n=>['4',`Raconte une anecdote. Les autres joueurs doivent deviner si elle est vraie ou fausse.\nS'ils se trompent, ils prennent ${n} toz, mais si tout le monde trouve, c'est toi qui prends`]),
-...[1,2,3].map(()=>['J','Ajoute la règle de ton choix']),
+...[1,2,3].map(()=>['J','Ajoute la règle de ton choix.\nChaque erreur coûte 2 toz']),
 ['7','Dis un mot.\nChaque personne doit dire à tour de rôle un mot qui rime. Le premier qui ne trouve pas ou qui répète prend 3 toz'],
 ['5','Dans ma valise : chaque joueur doit répéter tous les mots déjà dits et en ajouter un nouveau. Le premier qui se trompe prend 3 toz'],
 ['9','Laisse ton téléphone déverrouillé à {p} pendant les 2 prochains tours ou prends 3 toz',3],
@@ -198,7 +214,7 @@ const SOFT=[
 ['7','Le sol est de la lave ! Le dernier les pieds en l\'air prend 4 toz'],
 ['7','Tout le monde montre quelqu\'un du doigt à 3. Le plus désigné prend 3 toz'],
 ['8','Échange ta place avec {p}. Les deux trinquent : 1 toz chacun'],
-['8','{p} devient ton garde du corps : il prend tes toz jusqu\'à ton prochain tour'],
+['8','{p} devient ton garde du corps : il prend tes toz jusqu\'à ton prochain tour.\nPour sceller ça : 1 toz chacun'],
 ['A','Imite {p} jusqu\'à ce que quelqu\'un devine. Personne ne trouve en 30 secondes ? Prends 3 toz',3,30],
 ['A','Laisse {p} écrire ta prochaine story, ou prends 5 toz',5],
 ['A','Parle avec un accent choisi par {p} jusqu\'à ton prochain tour, ou prends 4 toz',4],
@@ -242,8 +258,10 @@ const HOT=[
 [J,'Tous ceux qui ont couché cette semaine distribuent 3 toz. Les autres prennent 1 toz'],
 [J,'Fais deviner une position en mimant tout seul. Raté : tu prends 4 toz. Trouvé : tu en distribues 4','',30],
 ];
+/* la carte ultime : une seule par partie */
+const ULT="La question ultime\nToute la table se met d'accord sur LA question que personne n'ose te poser. Tu réponds, et tu dis toute la vérité.\nRefus : 17 toz";
 const KIND={J:'Nouvelle règle',9:'Maître',10:'Thème',8:'Alliance'};
-const PATH={h:'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z',d:'M12 1l8 11-8 11-8-11z',s:'M12 1c7 6 10 9 10 13a5 5 0 0 1-9 3l2 6H9l2-6a5 5 0 0 1-9-3c0-4 3-7 10-13z',c:'M12 1a5 5 0 0 1 4 8 5 5 0 1 1-3 8l2 6H9l2-6a5 5 0 1 1-3-8 5 5 0 0 1 4-8z'};
+const PATH={h:'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z',d:'M12 1l8 11-8 11-8-11z',u:'M12 0l3 8 9 .5-7 5.500 2.500 9L12 18l-7.500 5L7 14 0 8.500 9 8z',s:'M12 1c7 6 10 9 10 13a5 5 0 0 1-9 3l2 6H9l2-6a5 5 0 0 1-9-3c0-4 3-7 10-13z',c:'M12 1a5 5 0 0 1 4 8 5 5 0 1 1-3 8l2 6H9l2-6a5 5 0 1 1-3-8 5 5 0 0 1 4-8z'};
 $('all').textContent='le paquet';window.COUNT=[SOFT.length,HOT.length];
 
 /* dos de carte : feu d'artifice doré */
@@ -285,9 +303,13 @@ $('rulesL').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.splice(
 for(const k of ['mode','len'])$(k).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;save();names()}};
 
 function build(){
+  const D=base(),m=Math.floor(D.length*.6);D.splice(rnd(m+1),0,['u',0]); // on pioche par la fin : elle sort après le premier tiers
+  return D;
+}
+function base(){
   const ok=c=>S.names.length>2||!c[1].includes('{q}');
   const s=shuf(SOFT.map((_,i)=>['s',i])),h=shuf(HOT.map((c,i)=>[c,i]).filter(([c])=>ok(c)).map(([,i])=>['h',i]));
-  const max=+S.len;
+  const max=+S.len>900?999:+S.len-1;
   if(S.mode==='soft')return s.slice(0,max);
   if(S.mode==='hot')return h.slice(0,max);
   if(max>900)return shuf([...s,...h]);
@@ -304,7 +326,7 @@ $('start').onclick=()=>{
   S.deck=build();S.total=S.deck.length;S.order=[];S.cur='';S.rules=[];S.st={};S.card=null;next();go('game');
 };
 $('resume').onclick=()=>go('game');
-function go(v){S.view=v;save();names();show('home',v==='home');show('game',v==='game');for(const i of ['draw','splash','menu','end'])show(i,false);scrollTo(0,0);if(v==='game'){table();if(S.card)open()}}
+function go(v){S.view=v;save();names();show('home',v==='home');show('game',v==='game');for(const i of ['draw','splash','menu','end'])show(i,false);scrollTo(0,0);sparks(false);if(v==='game'){table();if(S.card)open()}}
 
 /* cercle de cartes */
 let busy=false;
@@ -346,21 +368,47 @@ function fly(c){
 
 /* carte tirée */
 function make([set,i]){
+  if(set==='u')return {ult:true,text:ULT,p:'',q:'',n:17,t:0,rank:'17',suit:'u',kind:'Carte unique'};
   const c=(set==='h'?HOT:SOFT)[i],hot=set==='h',o=shuf(S.names.filter(n=>n!==S.cur));
   return {hot,text:c[1].replace('#',2+rnd(5)),p:o[0],q:o[1]||o[0],n:c[2]||0,t:c[3]||0,rule:c[4]||'',
     ask:c[0]==='J'&&!hot&&!c[4],rank:hot?pick(['A','2','3','4','5','6','7','8','9','10','J','Q','K']):c[0],suit:hot?'h':pick(['s','c','d']),kind:hot?c[0]:KIND[c[0]]||''};
 }
-let tick;
+let tick,raf=0;
+function sparks(on){
+  cancelAnimationFrame(raf);const cv=$('fx');show('fx',on);
+  if(!on||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const x=cv.getContext('2d'),k=Math.min(devicePixelRatio||1,2),col=['#ffe39a','#e9c46a','#fff6d8','#b57bff','#8a3ff0'];
+  let W,H;const P=[],t0=performance.now();
+  const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*k;cv.height=H*k};size();
+  for(let i=0;i<150;i++){const a=Math.random()*6.283,v=2+Math.random()*9;P.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1+Math.random()*3,c:pick(col),b:1,f:Math.random()*6})}
+  const born=()=>({x:Math.random()*W,y:H+8,vx:(Math.random()-.5)*.5,vy:-.5-Math.random()*1.5,r:.8+Math.random()*2.6,c:pick(col),b:0,f:Math.random()*6});
+  const f=now=>{
+    if(innerWidth!==W||innerHeight!==H)size();
+    x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);
+    if(P.length<170&&now-t0>500)P.push(born());
+    P.forEach((p,i)=>{
+      if(p.b){p.vx*=.97;p.vy=p.vy*.97+.05;p.b-=.008}
+      p.x+=p.vx+Math.sin(now/700+p.f)*.3;p.y+=p.vy;
+      if(p.y<-10||p.x<-10||p.x>W+10||p.y>H+12||(p.b!==0&&p.b<=.02)){const w=p.b;P[i]=born();if(w)P[i].y=Math.random()*H;return}
+      const tw=.45+.55*Math.abs(Math.sin(now/260+p.f)),R=p.r*2.6*tw,q=R*.22;
+      x.globalAlpha=(p.b||.9)*tw;x.fillStyle=p.c;x.beginPath();
+      x.moveTo(p.x,p.y-R);x.lineTo(p.x+q,p.y-q);x.lineTo(p.x+R,p.y);x.lineTo(p.x+q,p.y+q);x.lineTo(p.x,p.y+R);x.lineTo(p.x-q,p.y+q);x.lineTo(p.x-R,p.y);x.lineTo(p.x-q,p.y-q);x.fill();
+    });
+    raf=requestAnimationFrame(f)};
+  raf=requestAnimationFrame(f);
+}
 function open(){
   const c=S.card,ix=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[c.suit]}"/></svg>`;
-  const txt=esc(c.text).replace(/(\d+) toz/gi,'<b>$1 toz</b>').replace(/\{p\}/g,()=>`<b>${esc(c.p)}</b>`).replace(/\{q\}/g,()=>`<b>${esc(c.q)}</b>`);
+  const full=c.text+(c.n&&!/\d toz/i.test(c.text)?`\nSinon, prends ${c.n} toz`:'');
+  const txt=esc(full).replace(/(\d+) toz/gi,'<b>$1 toz</b>').replace(/\{p\}/g,()=>`<b>${esc(c.p)}</b>`).replace(/\{q\}/g,()=>`<b>${esc(c.q)}</b>`);
   $('who2').textContent=S.cur;
-  $('face').className='face'+(c.hot?' hot':c.suit==='d'?' red':'');
-  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${txt}</p>${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
+  $('draw').classList.toggle('ult',!!c.ult);
+  $('face').className='face'+(c.ult?' u':c.hot?' hot':c.suit==='d'?' red':'');
+  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${c.ult?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.ult?'<small>À boire tranquillement, sur toute la soirée. Cul sec = annulé, ça ne compte pas.</small>':''}${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
   $('acts').innerHTML=(c.ask?'<input id="rule" maxlength="60" placeholder="Écris ta règle" aria-label="Ta règle">':'')+
-    (c.n?`<div class="two"><button class="gold" data-a="do">Je le fais</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
-    (c.hot||/\{p\}/.test(c.text)?'<button class="link" data-a="swap">Changer de carte</button>':'');
-  show('draw');$('draw').scrollTop=0;
+    (c.n?`<div class="two"><button class="gold" data-a="do">${c.ult?'Je réponds':'Je le fais'}</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
+    (!c.ult&&(c.hot||/\{p\}/.test(c.text))?'<button class="link" data-a="swap">Changer de carte</button>':'');
+  show('draw');$('draw').scrollTop=0;sparks(!!c.ult);if(c.ult)navigator.vibrate?.([60,60,60,60,300]);
   if(c.t)$('timer').onclick=()=>{clearInterval(tick);const end=Date.now()+c.t*1e3,b=$('timer');
     const f=()=>{const s=Math.ceil((end-Date.now())/1e3);b.textContent=s>0?s+' s':'Fini !';if(s<=0){clearInterval(tick);navigator.vibrate?.(300)}};f();tick=setInterval(f,200)};
 }
@@ -373,12 +421,12 @@ $('acts').onclick=e=>{
   }
   const ru=c.ask?$('rule').value.trim():c.rule;if(ru&&!S.rules.includes(ru))S.rules.push(ru);
   if(a==='do')s.yes++;
-  if(a==='no'){s.no++;$('splashT').textContent=`${S.cur} prend ${c.n}`;show('splash');navigator.vibrate?.([80,40,160]);const k=++spl;setTimeout(()=>k===spl&&show('splash',false),1700)}
+  if(a==='no'){s.no++;$('splashT').textContent=`${S.cur} prend ${c.n}${c.ult?', sans cul sec':''}`;$('splash').classList.toggle('u',!!c.ult);show('splash');navigator.vibrate?.([80,40,160]);const k=++spl;setTimeout(()=>k===spl&&show('splash',false),1700)}
   S.card=null;finish();
 };
 let spl=0;$('splash').onclick=()=>{spl++;show('splash',false)};
 function finish(){
-  show('draw',false);
+  show('draw',false);sparks(false);
   if(S.deck.length){next();save();names();return table()}
   const top=k=>{const l=Object.entries(S.st).filter(x=>x[1][k]).sort((a,b)=>b[1][k]-a[1][k]);return l[0]&&[l[0][0],l[0][1][k]]};
   const y=top('yes'),n=top('no'),row=(t,x,u)=>x?`<div>${t}<b>${esc(x[0])}</b>${x[1]} ${u}</div>`:'';
