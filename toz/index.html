@@ -123,7 +123,7 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 .u .idx,.u .kind{color:#ffd873;opacity:1}
 .face.u p{font:800 38px/1.15 Unbounded,sans-serif}.face.u p b{color:#ffe39a}
 .face.u strong{display:block;font:500 20px/1.2 Unbounded,sans-serif;color:#ffd873;margin-bottom:22px}
-.face.u small{display:block;margin-top:18px;font-size:17px;color:#e6d6ff}
+.face.u small{position:absolute;left:62px;right:62px;bottom:26px;font-weight:600;font-size:17px;color:#ffd873}
 @keyframes ultin{from{transform:perspective(900px) rotateY(540deg) scale(.2)}}
 @keyframes turn{to{--a:360deg}}
 @keyframes glow{from{box-shadow:0 0 24px #e9c46a66}to{box-shadow:0 0 70px #e9c46acc,0 0 130px #8a3ff099}}
@@ -405,7 +405,7 @@ function open(){
   $('who2').textContent=S.cur;
   $('draw').classList.toggle('ult',!!c.ult);
   $('face').className='face'+(c.ult?' u':c.hot?' hot':c.suit==='d'?' red':'');
-  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${c.ult?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
+  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${c.ult?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.ult?'<small>Sans cul sec annule</small>':''}${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
   $('acts').innerHTML=(c.ask?'<input id="rule" maxlength="60" placeholder="Écris ta règle" aria-label="Ta règle">':'')+
     (c.n?`<div class="two"><button class="gold" data-a="do">Je le fais</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
     (!c.ult&&(c.hot||/\{p\}/.test(c.text))?'<button class="link" data-a="swap">Changer de carte</button>':'');
