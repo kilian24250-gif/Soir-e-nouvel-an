@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TOZ du réveillon</title>
-<meta name="claude:search" content="Jeu d'alcool de nouvel an pour adultes, à jouer sur un seul téléphone. On entre les prénoms, on fait glisser une carte du cercle, on fait l'action ou on refuse et on prend des TOZ. Modes classique, mixte et chaud, façon cercle de la mort ou action ou vérité. Vert profond, or et corail, avec une carte ultime violette et dorée unique.">
+<meta name="claude:search" content="Jeu d'alcool de nouvel an pour adultes, à jouer sur un seul téléphone. On entre les prénoms, on fait glisser une carte du cercle, on fait l'action ou on refuse et on prend des TOZ. Modes classique, mixte et chaud, façon cercle de la mort ou action ou vérité. Vert profond, or et corail, avec une carte ultime violette et dorée unique et trois cartes spéciales bleues.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,7 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
       <li><b>Tu refuses une carte ?</b> Tu prends les toz affichés.</li>
       <li><b>La personne visée ne veut pas ?</b> On change de carte, personne ne prend rien.</li>
       <li><b>La carte ultime</b> est cachée dans le paquet. Une seule, à 17 toz.</li>
+      <li><b>3 cartes bleues</b> aussi : 40 toz à distribuer, 15 max par personne.</li>
     </ul>
     <button class="pri go" id="start">On a tous 18 ans, on joue</button>
     <p id="err" role="status"></p>
@@ -128,6 +129,10 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 @keyframes turn{to{--a:360deg}}
 @keyframes glow{from{box-shadow:0 0 24px #e9c46a66}to{box-shadow:0 0 70px #e9c46acc,0 0 130px #8a3ff099}}
 @keyframes shine{from{transform:translateX(-60%)}60%,to{transform:translateX(60%)}}
+.veil.blu{background:radial-gradient(circle at 50% 45%,#1557c0 0,#06204f 55%,#020b20 100%)}
+.face.bl{background:radial-gradient(circle at 50% 35%,#2f86ff,#0a3a9c 75%) padding-box,conic-gradient(from var(--a),#7f93ab,#fff,#cfdbe8,#5f7590,#f4f9ff,#7f93ab,#fff,#7f93ab) border-box;animation-name:ultin,turn,glowb}
+.bl .idx,.bl .kind,.face.bl strong,.face.bl small,.face.bl p b{color:#e4f1ff}
+@keyframes glowb{from{box-shadow:0 0 24px #cfe6ff66}to{box-shadow:0 0 70px #cfe6ffaa,0 0 130px #2f86ff99}}
 .acts{width:min(100%,360px);display:grid;gap:10px}
 .acts .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .acts button{min-height:56px;padding:0 10px}
@@ -303,13 +308,13 @@ $('rulesL').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.splice(
 for(const k of ['mode','len'])$(k).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;save();names()}};
 
 function build(){
-  const D=base(),m=Math.floor(D.length*.6);D.splice(rnd(m+1),0,['u',0]); // on pioche par la fin : elle sort après le premier tiers
+  const D=base(),m=Math.floor(D.length*.6);D.splice(rnd(m+1),0,['u',0]);for(let i=0;i<3;i++)D.splice(rnd(D.length+1),0,['b',0]); // on pioche par la fin : elle sort après le premier tiers
   return D;
 }
 function base(){
   const ok=c=>S.names.length>2||!c[1].includes('{q}');
   const s=shuf(SOFT.map((_,i)=>['s',i])),h=shuf(HOT.map((c,i)=>[c,i]).filter(([c])=>ok(c)).map(([,i])=>['h',i]));
-  const max=+S.len>900?999:+S.len-1;
+  const max=+S.len>900?999:+S.len-4;
   if(S.mode==='soft')return s.slice(0,max);
   if(S.mode==='hot')return h.slice(0,max);
   if(max>900)return shuf([...s,...h]);
@@ -368,16 +373,17 @@ function fly(c){
 
 /* carte tirée */
 function make([set,i]){
+  if(set==='b')return {blue:true,text:'Carte spéciale\n40 toz à distribuer',p:'',q:'',n:0,t:0,rank:'40',suit:'u',kind:'3 dans le jeu'};
   if(set==='u')return {ult:true,text:ULT,p:'',q:'',n:0,t:0,rank:'17',suit:'u',kind:'Carte unique'};
   const c=(set==='h'?HOT:SOFT)[i],hot=set==='h',o=shuf(S.names.filter(n=>n!==S.cur));
   return {hot,text:c[1].replace('#',2+rnd(5)),p:o[0],q:o[1]||o[0],n:c[2]||0,t:c[3]||0,rule:c[4]||'',
     ask:c[0]==='J'&&!hot&&!c[4],rank:hot?pick(['A','2','3','4','5','6','7','8','9','10','J','Q','K']):c[0],suit:hot?'h':pick(['s','c','d']),kind:hot?c[0]:KIND[c[0]]||''};
 }
 let tick,raf=0;
-function sparks(on){
+function sparks(on,blue){
   cancelAnimationFrame(raf);const cv=$('fx');show('fx',on);
   if(!on||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const x=cv.getContext('2d'),k=Math.min(devicePixelRatio||1,2),col=['#ffe39a','#e9c46a','#fff6d8','#b57bff','#8a3ff0'];
+  const x=cv.getContext('2d'),k=Math.min(devicePixelRatio||1,2),col=blue?['#fff','#cfe6ff','#8fc4ff','#4d9bff','#dfe8f2']:['#ffe39a','#e9c46a','#fff6d8','#b57bff','#8a3ff0'];
   let W,H;const P=[],t0=performance.now();
   const size=()=>{W=innerWidth;H=innerHeight;cv.width=W*k;cv.height=H*k};size();
   for(let i=0;i<150;i++){const a=Math.random()*6.283,v=2+Math.random()*9;P.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1+Math.random()*3,c:pick(col),b:1,f:Math.random()*6})}
@@ -399,17 +405,17 @@ function sparks(on){
 }
 function open(){
   if(S.card.ult)S.card=make(['u',0]);
-  const c=S.card,ix=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[c.suit]}"/></svg>`;
+  const c=S.card,sp=c.ult||c.blue,ix=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[c.suit]}"/></svg>`;
   const full=c.text+(c.n&&!/\d toz/i.test(c.text)?`\nSinon, prends ${c.n} toz`:'');
   const txt=esc(full).replace(/(\d+) toz/gi,'<b>$1 toz</b>').replace(/\{p\}/g,()=>`<b>${esc(c.p)}</b>`).replace(/\{q\}/g,()=>`<b>${esc(c.q)}</b>`);
   $('who2').textContent=S.cur;
-  $('draw').classList.toggle('ult',!!c.ult);
-  $('face').className='face'+(c.ult?' u':c.hot?' hot':c.suit==='d'?' red':'');
-  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${c.ult?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.ult?'<small>Sans cul sec annule</small>':''}${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
+  $('draw').classList.toggle('ult',!!c.ult);$('draw').classList.toggle('blu',!!c.blue);
+  $('face').className='face'+(c.ult?' u':c.blue?' u bl':c.hot?' hot':c.suit==='d'?' red':'');
+  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${sp?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.ult?'<small>Sans cul sec annule</small>':c.blue?'<small>Max 15 par personne<br>Sans cul sec annule</small>':''}${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
   $('acts').innerHTML=(c.ask?'<input id="rule" maxlength="60" placeholder="Écris ta règle" aria-label="Ta règle">':'')+
     (c.n?`<div class="two"><button class="gold" data-a="do">Je le fais</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
-    (!c.ult&&(c.hot||/\{p\}/.test(c.text))?'<button class="link" data-a="swap">Changer de carte</button>':'');
-  show('draw');$('draw').scrollTop=0;sparks(!!c.ult);if(c.ult)navigator.vibrate?.([60,60,60,60,300]);
+    (!sp&&(c.hot||/\{p\}/.test(c.text))?'<button class="link" data-a="swap">Changer de carte</button>':'');
+  show('draw');$('draw').scrollTop=0;sparks(!!sp,c.blue);if(sp)navigator.vibrate?.([60,60,60,60,300]);
   if(c.t)$('timer').onclick=()=>{clearInterval(tick);const end=Date.now()+c.t*1e3,b=$('timer');
     const f=()=>{const s=Math.ceil((end-Date.now())/1e3);b.textContent=s>0?s+' s':'Fini !';if(s<=0){clearInterval(tick);navigator.vibrate?.(300)}};f();tick=setInterval(f,200)};
 }
