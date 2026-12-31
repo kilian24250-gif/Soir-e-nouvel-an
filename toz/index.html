@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TOZ du réveillon</title>
+<meta name="claude:search" content="Jeu d'alcool de nouvel an pour adultes, à jouer sur un seul téléphone. On entre les prénoms, on fait glisser une carte du cercle, on fait l'action ou on refuse et on prend des TOZ. Modes classique, mixte et chaud, façon cercle de la mort ou action ou vérité. Vert profond, or et corail.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2a21;--deep:#071a14;--card:#123a2e;--gold:#e9c46a;--ink:#f6f1e4;--mute:#b9c8bf;--acc:#ff6b5a;--hot:#d93a3f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}
+.pri{background:var(--acc);color:#2a0705}.sec{color:var(--gold);border:2px solid var(--gold)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;border-radius:14px;border:2px solid #2d5c4c;background:var(--deep);color:var(--ink)}
+.hide{display:none!important}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{background:var(--card);min-height:44px;padding:0 16px;overflow-wrap:anywhere}
+.chips button::after{content:"×";color:var(--acc);margin-left:10px;font-size:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{min-height:100svh;background:radial-gradient(circle at 50% 0,#1c5240 0,var(--bg) 60%)}
+#fan{height:220px;position:relative;overflow:hidden;-webkit-mask:linear-gradient(#000 62%,#0000 96%);mask:linear-gradient(#000 62%,#0000 96%)}
+#fan i{position:absolute;left:50%;top:44px;width:112px;height:160px;margin-left:-56px;border-radius:12px;transform-origin:50% 150%;box-shadow:0 8px 24px #0007}
+.in{max-width:480px;margin:0 auto;padding:0 18px 36px}
+#home h1{font-size:clamp(64px,23vw,108px);font-weight:800;color:var(--gold);text-align:center;letter-spacing:-.04em;margin-top:-34px;position:relative}
+#home h1+p{text-align:center;margin:6px 0 24px;color:var(--mute)}
+#home h2{font-size:17px;font-weight:500;margin:26px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{background:var(--card);border-radius:16px;padding:12px 6px;min-height:64px;line-height:1.25}
+.seg small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.seg [aria-pressed=true]{background:var(--gold);color:var(--deep)}.seg [aria-pressed=true] small{color:#3d3410}
+.seg [data-v=hot][aria-pressed=true]{background:var(--hot);color:#fff}.seg [data-v=hot][aria-pressed=true] small{color:#fff}
+.rules{margin:26px 0;padding:0;list-style:none;display:grid;gap:10px;color:var(--mute);font-size:15px}
+.rules b{color:var(--ink)}
+.go{width:100%;min-height:60px;font-size:18px}
+#err{color:var(--acc);font-weight:600;min-height:24px;margin:10px 0 0;text-align:center}
+</style>
+<main id="home">
+  <div id="fan" aria-hidden="true"></div>
+  <div class="in">
+    <h1>TOZ</h1>
+    <p>Tu le fais, ou tu prends.</p>
+    <button class="sec go hide" id="resume" style="margin-bottom:8px">Reprendre la partie en cours</button>
+    <h2>Qui joue ?</h2>
+    <form class="add" id="addForm"><input id="who" maxlength="16" placeholder="Prénom" aria-label="Prénom" autocomplete="off"><button class="sec">Ajouter</button></form>
+    <div class="chips" id="names"></div>
+    <h2>Ambiance</h2>
+    <div class="seg" id="mode">
+      <button data-v="soft">Classique<small>sans sexe</small></button>
+      <button data-v="mix">Mixte<small>un peu des deux</small></button>
+      <button data-v="hot">Chaud<small>que du sexe</small></button>
+    </div>
+    <h2>Longueur</h2>
+    <div class="seg" id="len">
+      <button data-v="30">30<small>cartes</small></button>
+      <button data-v="52">52<small>cartes</small></button>
+      <button data-v="999">Tout<small id="all"></small></button>
+    </div>
+    <ul class="rules">
+      <li><b>1 toz = 1 gorgée</b>, de ce que tu veux. Sans alcool, ça compte aussi.</li>
+      <li><b>Tu refuses une carte ?</b> Tu prends les toz affichés.</li>
+      <li><b>La personne visée ne veut pas ?</b> On change de carte, personne ne prend rien.</li>
+    </ul>
+    <button class="pri go" id="start">On a tous 18 ans, on joue</button>
+    <p id="err" role="status"></p>
+  </div>
+</main>
+
+<style>
+#game{height:100svh;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 42%,#1c5240 0,var(--bg) 58%);padding:12px 16px 18px;user-select:none;-webkit-user-select:none}
+.top{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:12px;border-radius:99px;background:var(--deep);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+#left{font-weight:600;font-size:14px;color:var(--mute)}
+#menuB{width:48px;padding:0;background:var(--card);font-size:22px}
+#turn{text-align:center;font-size:clamp(30px,9vw,46px);font-weight:800;margin-top:14px;overflow-wrap:anywhere}
+#turnS{text-align:center;color:var(--mute);margin:4px 0 0}
+#ring{flex:1;position:relative;min-height:0}
+.c{position:absolute;left:50%;top:50%;border-radius:9px;touch-action:none;cursor:grab;box-shadow:0 1px 5px #0006;transition:transform .3s}
+.c.drag{transition:none;z-index:99;cursor:grabbing;box-shadow:0 16px 34px #000a}
+#drop{width:100%;max-width:480px;margin:0 auto;min-height:104px;border-radius:22px;border:2px dashed var(--gold);background:var(--deep);font:500 16px/1.4 Unbounded,sans-serif;transition:background .2s,transform .2s}
+#drop small{display:block;font:400 14px Inter,sans-serif;color:var(--mute);margin-top:4px}
+#drop.over{background:var(--card);transform:scale(1.03)}
+</style>
+<main id="game" class="hide">
+  <div class="top"><div class="bar"><i id="prog"></i></div><span id="left"></span><button id="menuB" aria-label="Menu : règles et joueurs">⋯</button></div>
+  <h2 id="turn"></h2>
+  <p id="turnS">à toi, prends une carte</p>
+  <div id="ring"></div>
+  <button id="drop">Dépose une carte ici<small>ou touche pour piocher au hasard</small></button>
+</main>
+
+<style>
+.veil{position:fixed;inset:0;z-index:20;background:#04110dee;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;padding:18px;overflow-y:auto}
+#who2{font:500 18px Unbounded,sans-serif;color:var(--gold);margin:0;text-align:center}
+.face{position:relative;width:min(100%,360px);min-height:min(440px,60svh);border-radius:24px;background:var(--ink);color:var(--deep);padding:74px 26px;display:grid;place-content:center;text-align:center;box-shadow:0 24px 60px #000a;animation:flip .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes flip{from{transform:perspective(900px) rotateY(95deg) scale(.7)}}
+.face.hot{background:var(--hot);color:#fff}
+.idx{position:absolute;left:18px;top:14px;font:800 24px/1 Unbounded,sans-serif;display:grid;justify-items:center;gap:5px}
+.idx.b{left:auto;top:auto;right:18px;bottom:14px;transform:rotate(180deg)}
+.idx svg{width:22px;height:22px;fill:currentColor}
+.red .idx{color:var(--hot)}.hot .idx{color:#fff}
+.kind{position:absolute;top:20px;left:62px;right:62px;font-weight:600;font-size:15px;opacity:.85}
+.face p{margin:0;font-size:21px;line-height:1.4;white-space:pre-line;font-weight:600;text-wrap:balance}
+.face p b{color:var(--hot)}.face.hot p b{color:#ffe39a}
+#timer{margin:18px auto 0;border:2px solid currentColor;min-width:150px;font-variant-numeric:tabular-nums}
+.acts{width:min(100%,360px);display:grid;gap:10px}
+.acts .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts button{min-height:56px;padding:0 10px}
+.acts .gold{background:var(--gold);color:var(--deep)}
+.acts .link{min-height:44px;color:var(--mute);font-size:15px;text-decoration:underline}
+#splash{z-index:30;background:var(--acc);color:#2a0705;text-align:center;gap:0;border-radius:0;width:100%}
+#splash strong{font:800 clamp(84px,29vw,190px)/1 Unbounded,sans-serif;letter-spacing:-.05em;animation:slam .35s cubic-bezier(.2,1.6,.4,1)}
+#splash span{font:500 20px/1.4 Unbounded,sans-serif;margin-top:14px}
+@keyframes slam{from{transform:scale(2.4) rotate(-12deg);opacity:0}}
+.panel{width:min(100%,440px);background:var(--card);border-radius:24px;padding:22px}
+.panel h3{font-size:18px;font-weight:500;margin:22px 0 10px}.panel h3:first-child{margin-top:0}
+.panel .chips button{background:var(--deep)}
+.panel>button{width:100%;margin-top:12px}
+.panel p{margin:0;color:var(--mute)}
+#endP{text-align:center}#endP h2{font-size:32px;color:var(--gold);margin-bottom:18px}
+#endP div{background:var(--deep);border-radius:16px;padding:14px;margin-top:10px;color:var(--mute)}
+#endP div b{display:block;font:500 20px Unbounded,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+</style>
+<div class="veil hide" id="draw" role="dialog" aria-modal="true" aria-label="Carte tirée">
+  <p id="who2"></p>
+  <div class="face" id="face"></div>
+  <div class="acts" id="acts"></div>
+</div>
+<button class="veil hide" id="splash"><strong>TOZ</strong><span id="splashT"></span></button>
+<div class="veil hide" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="panel">
+    <h3>Règles en cours</h3>
+    <p id="noRule">Aucune pour l'instant. Les cartes Valet en ajoutent.</p>
+    <div class="chips" id="rulesL"></div>
+    <h3>Joueurs</h3>
+    <form class="add" id="addForm2"><input id="who3" maxlength="16" placeholder="Un retardataire ?" aria-label="Prénom à ajouter" autocomplete="off"><button class="sec">Ajouter</button></form>
+    <div class="chips" id="names2"></div>
+    <button class="pri" id="close">Retour au jeu</button>
+    <button class="sec" id="quit">Revenir à l'accueil</button>
+  </div>
+</div>
+<div class="veil hide" id="end"><div class="panel" id="endP"></div></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+/* Une carte : [type, texte, toz en cas de refus, minuteur en secondes]
+   {p} = un autre joueur au hasard, {q} = un deuxième */
+const TH=t=>['10',`Thème : ${t}.\nLe premier qui ne trouve pas ou qui répète prend # toz`];
+const SOFT=[
+/* cartes de la vidéo */
+...['les marques de téléphones','les marques de vêtements','les marques de parfums','les animaux sauvages'].map(TH),
+...[1,2,3,7].map(n=>['Q',`Toutes les filles prennent ${n} toz`]),
+...[2,5,6].map(n=>['K',`Tous les mecs prennent ${n} toz`]),
+...[2,3,5,6].map(n=>[''+n,`Prends ${n} toz`]),
+...[2,3,4,6].map(n=>[''+n,`Distribue ${n} toz`]),
+...[1,2].map(()=>['8',"Choisis un partenaire : vous prenez tous les TOZ ensemble. Déjà en duo ? Ajoute quelqu'un à votre groupe"]),
+...[4,9].map(n=>['7',`Levez tous la main ! Le dernier à le faire prend ${n} toz`]),
+...[1,5].map(n=>['4',`Raconte une anecdote. Les autres joueurs doivent deviner si elle est vraie ou fausse.\nS'ils se trompent, ils prennent ${n} toz, mais si tout le monde trouve, c'est toi qui prends`]),
+...[1,2,3].map(()=>['J','Ajoute la règle de ton choix']),
+['7','Dis un mot.\nChaque personne doit dire à tour de rôle un mot qui rime. Le premier qui ne trouve pas ou qui répète prend 3 toz'],
+['5','Dans ma valise : chaque joueur doit répéter tous les mots déjà dits et en ajouter un nouveau. Le premier qui se trompe prend 3 toz'],
+['9','Laisse ton téléphone déverrouillé à {p} pendant les 2 prochains tours ou prends 3 toz',3],
+...[1,5].map(n=>['9',`Tu es le maître du pouce !\nÀ tout moment, pose ton pouce sur ton menton. Le dernier à t'imiter prend ${n} toz`]),
+['A','Fais le jeu de la barbichette avec {p}, celui qui perd prend 7 toz'],
+['A','Sens les aisselles de {p} ou prends 2 toz',2],
+['A',"Fais l'équilibre pendant 10 secondes sinon prends 4 toz",4,10],
+['A','Fais une blague, si tout le monde la trouve nulle, tu prends 2 toz'],
+['6','Action ou vérité ?\n{p} choisit pour toi. Tu peux refuser et prendre 6 toz',6],
+/* nouvelles */
+...['les marques de voitures','les marques de bière','les cocktails','les capitales','les films de Noël',"les prénoms d'ex de la table",'les séries Netflix','les excuses pour être en retard','les choses qu\'on trouve dans un frigo','les fast-foods','les rappeurs français','les insultes de cour de récré','les résolutions qu\'on ne tient jamais','les mots pour dire « bourré »','les clubs de foot','les métiers qui commencent par P'].map(TH),
+['J','Règle : interdit de dire les prénoms. Chaque erreur coûte 1 toz','','','Pas de prénoms'],
+['J','Règle : on prend son verre de la main gauche. Chaque erreur coûte 1 toz','','','Verre à la main gauche'],
+['J','Règle : interdit de dire « oui » et « non ». Chaque erreur coûte 1 toz','','','Ni oui ni non'],
+['J','Règle : interdit de dire « boire », « verre » ou « toz ». Chaque erreur coûte 1 toz','','','Mots interdits : boire, verre, toz'],
+['J','Règle : interdit de toucher son téléphone, sauf pour jouer. Chaque erreur coûte 2 toz','','','Pas de téléphone'],
+['9','Tu es le maître des questions !\nCelui qui répond à une de tes questions prend 1 toz, jusqu\'au prochain maître'],
+['9','Tu es le maître de la statue !\nQuand tu te figes, tout le monde se fige. Le dernier prend 3 toz'],
+['Q','Les célibataires prennent 3 toz'],['K','Les gens en couple prennent 3 toz'],
+['Q','Tous ceux qui portent du noir prennent 2 toz'],['K','Le plus vieux de la table distribue 5 toz'],
+['Q','Le plus jeune de la table prend 3 toz'],['K','Ceux qui ont moins de 20 % de batterie prennent 4 toz'],
+['Q','Tous ceux qui fument ou vapotent prennent 2 toz'],['K','Le dernier arrivé à la soirée prend 4 toz'],
+['2','Tes voisins de gauche et de droite prennent 2 toz'],['3','Prends 3 toz et distribue 3 toz'],
+['4','Pierre-feuille-ciseaux contre {p}. Le perdant prend 4 toz'],
+['5','Pile ou face contre {p}. Le perdant prend 5 toz'],
+['6','Duel de regards avec {p}. Le premier qui rit ou cligne prend 4 toz'],
+['7','Le sol est de la lave ! Le dernier les pieds en l\'air prend 4 toz'],
+['7','Tout le monde montre quelqu\'un du doigt à 3. Le plus désigné prend 3 toz'],
+['8','Échange ta place avec {p}. Les deux trinquent : 1 toz chacun'],
+['8','{p} devient ton garde du corps : il prend tes toz jusqu\'à ton prochain tour'],
+['A','Imite {p} jusqu\'à ce que quelqu\'un devine. Personne ne trouve en 30 secondes ? Prends 3 toz',3,30],
+['A','Laisse {p} écrire ta prochaine story, ou prends 5 toz',5],
+['A','Parle avec un accent choisi par {p} jusqu\'à ton prochain tour, ou prends 4 toz',4],
+['A','Montre la dernière photo de ta galerie, ou prends 3 toz',3],
+['A','Fais 10 pompes, ou prends 5 toz',5],
+['A','Chante le refrain choisi par la table, ou prends 4 toz',4],
+['A','Appelle quelqu\'un et souhaite-lui un joyeux anniversaire, ou prends 5 toz',5],
+['A','Danse sans musique pendant 20 secondes, ou prends 4 toz',4,20],
+['A','Dis l\'alphabet à l\'envers en 30 secondes, ou prends 3 toz',3,30],
+['A','Mange ou bois un mélange préparé par {p} (que du comestible), ou prends 5 toz',5],
+['6','Vérité : quel est le plus gros mensonge que tu as dit cette année ?',4],
+['6','Vérité : ta pire honte en soirée ?',3],
+['6','Vérité : qui ici t\'a le plus énervé en 2026, et pourquoi ?',5],
+['6','Vérité : montre ton temps d\'écran de la semaine',3],
+['4','Fais deviner un film en mimant, 30 secondes. Raté : tu prends 3 toz. Trouvé : tu en distribues 3','',30],
+['5','Je n\'ai jamais… vomi au réveillon.\nCeux qui l\'ont fait prennent 2 toz'],
+['5','Je n\'ai jamais… menti pour annuler une soirée.\nCeux qui l\'ont fait prennent 2 toz'],
+['5','Je n\'ai jamais… stalké un ex jusqu\'à 3 h du matin.\nCeux qui l\'ont fait prennent 3 toz'],
+['3','Qui finira la soirée endormi sur le canapé ? Votez à 3. Le plus désigné prend 3 toz'],
+['3','Qui ne tiendra pas ses résolutions ? Votez à 3. Le plus désigné prend 3 toz'],
+['2','Porte un toast de 20 secondes à {p}, ou prends 3 toz',3,20],
+];
+const V='Vérité',A='Action',N="Je n'ai jamais",Q='Qui de nous ?',P='Tu préfères',J='Jeu';
+const nj=(t,n=2)=>[N,`Je n'ai jamais… ${t}.\nCeux qui l'ont fait prennent ${n} toz`];
+const qu=(t,n=3)=>[Q,`Qui ${t} ? Montrez du doigt à 3. Le plus désigné prend ${n} toz`];
+const HOT=[
+...[['ta position préférée ?',3],['ton plus gros fantasme jamais réalisé ?',5],['l\'endroit le plus fou où tu as couché ?',4],['ton pire coup, sans donner de nom ?',4],['avec combien de personnes as-tu couché ?',5],['ta dernière fois, c\'était quand ?',3],['qu\'est-ce qui t\'excite en moins de 10 secondes ?',4],['ta plus grosse honte au lit ?',4],['as-tu déjà simulé ? Raconte',4],['qui ici embrasse le mieux, à ton avis ?',5],['as-tu déjà rêvé de quelqu\'un à cette table ? Qui ?',6],['un plan à trois : oui, non, déjà fait ?',4],['la chose la plus chaude qu\'on t\'ait dite à l\'oreille ?',4],['as-tu déjà envoyé un nude ? À la mauvaise personne ?',5],['combien de temps tu tiens, honnêtement ?',4],['ton dernier film porno : quel thème ?',5],['lumière allumée ou éteinte, et pourquoi ?',2],['quel est ton plus gros tue-l\'amour ?',2],['as-tu un sextoy ? Lequel ?',5],['ta première fois, note-la sur 10 et explique',4],['dominer ou te laisser faire ?',3],['quelle partie de ton corps rend les gens fous ?',3],['as-tu déjà couché avec quelqu\'un en pensant à un autre ?',5],['le truc que tu n\'oses pas demander au lit ?',6],['note le charme de {p} sur 10, et justifie',4],['si tu devais passer la nuit avec quelqu\'un ici, qui ?',6],['as-tu déjà été surpris en plein acte ? Par qui ?',4],['quelle est ta limite absolue au lit ?',3],['la durée de ta plus longue période sans rien ?',3],['combien de fois par semaine, en solo ?',6]].map(([t,n])=>[V,'Vérité : '+t,n]),
+...[['Fais un bisou dans le cou de {p}',4],['Embrasse {p} pendant 5 secondes',6,5],['Murmure un truc cochon à l\'oreille de {p}',4],['Fais un massage des épaules à {p} pendant 30 secondes',3,30],['Danse collé-serré avec {p} pendant 30 secondes',5,30],['Fais un lap dance à {p} pendant 20 secondes',6,20],['Assieds-toi sur les genoux de {p} jusqu\'à ton prochain tour',5],['Enlève un vêtement de ton choix, chaussettes comprises',5],['Simule un orgasme, la table note sur 10',5],['Mime ta position préférée avec un coussin',4],['Montre avec une banane ou une bouteille ce que tu sais faire',5],['Embrasse {p} sur la joue, très lentement, sans lâcher son regard',3],['Mordille l\'oreille de {p}',4],['Drague {p} pendant 30 secondes comme si vous veniez de vous croiser au bar',3,30],['Échange un vêtement avec {p}',4],['Lis à voix haute ton dernier message un peu chaud, sans dire à qui',6],['Laisse {p} choisir où te faire un bisou',5],['Fais un défilé sexy à travers la pièce',4],['Bois une gorgée ou lèche du sel sur le poignet de {p}',4],['Fais passer un glaçon de ta bouche à celle de {p}',6],['Dis la phrase la plus sale que tu connais, avec la voix d\'un GPS',3],['Yeux bandés, {p} te touche le visage ou les mains : devine avec quoi',3],['Fais 5 pompes au-dessus de {p}',4],['Gémis à chaque fois que quelqu\'un boit, jusqu\'à ton prochain tour',4],['Décris {p} comme dans un roman érotique pendant 30 secondes',4,30],['Garde la main sur la cuisse de {p} jusqu\'à ton prochain tour',5],['Fais un strip-tease du haut du corps, tu t\'arrêtes où tu veux',6]].map(([t,n,s])=>[A,t,n,s]),
+...[['fait l\'amour dans une voiture'],['couché le premier soir'],['fait un plan à trois',4],['couché avec un ou une ex après la rupture'],['envoyé un nude'],['utilisé des menottes',3],['fait l\'amour dehors'],['oublié le prénom de la personne au réveil',3],['embrassé deux personnes dans la même soirée'],['embrassé quelqu\'un à cette table',3],['regardé un porno à deux',3],['fait l\'amour chez les parents de l\'autre'],['simulé'],['couché avec un ou une collègue',3],['fait l\'amour dans l\'eau'],['eu une amitié avec avantages'],['essayé un sextoy à deux',3],['embrassé quelqu\'un du même sexe'],['fait l\'amour au travail',4],['ri pendant l\'acte',1]].map(a=>nj(...a)),
+...[['a le plus de fantasmes cachés'],['est le meilleur coup'],['fait le plus de bruit au lit'],['a la vie sexuelle la plus calme'],['coucherait le premier soir'],['a déjà fait un truc dont il n\'osera jamais parler',4],['finira la nuit avec quelqu\'un'],['serait le plus dominant'],['a l\'historique internet le plus louche',4],['pourrait tourner dans un film porno',4],['embrasse le mieux'],['rappelle toujours son ex à 3 h du matin']].map(a=>qu(...a)),
+...['faire l\'amour dans le noir total ou devant un miroir ?','ne plus jamais embrasser ou ne plus jamais coucher ?','5 minutes incroyables ou 2 heures moyennes ?','être attaché ou attacher ?','un plan à trois avec deux inconnus ou avec deux amis ?','que ta famille lise tes sextos ou que la table les lise ?','coucher avec ton ex ou avec l\'ex de {p} ?','les préliminaires sans la suite ou la suite sans préliminaires ?'].map(t=>[P,`Tu préfères : ${t}\nTous votent en même temps. La minorité prend 2 toz`]),
+[J,'Thème : les positions.\nLe premier qui ne trouve pas ou qui répète prend 4 toz'],
+[J,'Thème : les mots pour dire « faire l\'amour ».\nLe premier qui ne trouve pas ou qui répète prend 3 toz'],
+[J,'Thème : les endroits où coucher.\nLe premier qui ne trouve pas ou qui répète prend 3 toz'],
+[J,'Thème : les titres de films version porno.\nLe premier qui ne trouve pas ou qui répète prend 3 toz'],
+[J,'{p} et {q} se regardent dans les yeux 15 secondes, visages à 5 cm. Le premier qui rit ou recule prend 4 toz','',15],
+[J,'Embrasse, épouse, évite : {p} te donne trois célébrités. Réponds, ou prends 3 toz',3],
+[J,'Deux vérités, un mensonge, version sexe. Ceux qui se trompent prennent 3 toz, si tout le monde trouve c\'est toi'],
+[J,'La table te pose une question intime. Tu réponds, ou tu prends 6 toz',6],
+[J,'Action ou vérité, version chaude.\n{p} choisit pour toi',6],
+[J,'Tous ceux qui ont couché cette semaine distribuent 3 toz. Les autres prennent 1 toz'],
+[J,'Fais deviner une position en mimant tout seul. Raté : tu prends 4 toz. Trouvé : tu en distribues 4','',30],
+];
+const KIND={J:'Nouvelle règle',9:'Maître',10:'Thème',8:'Alliance'};
+const PATH={h:'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z',d:'M12 1l8 11-8 11-8-11z',s:'M12 1c7 6 10 9 10 13a5 5 0 0 1-9 3l2 6H9l2-6a5 5 0 0 1-9-3c0-4 3-7 10-13z',c:'M12 1a5 5 0 0 1 4 8 5 5 0 1 1-3 8l2 6H9l2-6a5 5 0 1 1-3-8 5 5 0 0 1 4-8z'};
+$('all').textContent='le paquet';window.COUNT=[SOFT.length,HOT.length];
+
+/* dos de carte : feu d'artifice doré */
+let r='';for(let i=0;i<24;i++){const L=i%2?27:35;r+=`<g transform="rotate(${i*15} 50 72)"><path d="M50 ${72-9}V${72-L}"/><circle cx="50" cy="${72-L-3}" r="1.5" fill="#e9c46a"/></g>`}
+let lat='';for(let i=-150;i<250;i+=12)lat+=`M${i} 0l144 144M${i} 144l144-144`;
+const back=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 144"><rect width="100" height="144" rx="9" fill="#f6f1e4"/><clipPath id="a"><rect x="5" y="5" width="90" height="134" rx="6"/></clipPath><g clip-path="url(#a)" fill="none" stroke="#e9c46a"><rect width="100" height="144" fill="#0d4634"/><path d="${lat}" stroke-width=".6" opacity=".45"/><circle cx="50" cy="72" r="41" fill="#0a3527" stroke-width="1.4"/><g stroke-width="1.3" stroke-linecap="round">${r}</g><circle cx="50" cy="72" r="6" fill="#ff6b5a" stroke="none"/></g><rect x="9" y="9" width="82" height="126" rx="4" fill="none" stroke="#e9c46a"/></svg>`)}") center/100% 100%`;
+$('fan').innerHTML=[-40,-27,-13,0,13,27,40].map(a=>`<i style="transform:rotate(${a}deg)"></i>`).join('');
+document.querySelectorAll('#fan i').forEach(e=>e.style.background=back);
+
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const KEY='toz-2026';
+let S={names:[],mode:'mix',len:'52',deck:[],total:0,order:[],cur:'',rules:[],st:{},card:null,view:'home'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+Object.assign(S,window.claude?.hot?.data||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)};
+const show=(id,on=true)=>$(id).classList.toggle('hide',!on);
+
+function names(){
+  for(const id of ['names','names2'])$(id).innerHTML=S.names.map((n,i)=>`<button data-i="${i}" aria-label="Retirer ${esc(n)}">${esc(n)}</button>`).join('');
+  $('rulesL').innerHTML=S.rules.map((n,i)=>`<button data-i="${i}" aria-label="Supprimer la règle ${esc(n)}">${esc(n)}</button>`).join('');
+  show('noRule',!S.rules.length);
+  for(const k of ['mode','len'])for(const b of $(k).children)b.setAttribute('aria-pressed',b.dataset.v===S[k]);
+  show('resume',S.deck.length>0&&S.names.length>1);
+}
+function addName(inp){
+  const n=inp.value.trim();inp.value='';inp.focus();
+  if(!n)return;
+  if(S.names.some(x=>x.toLowerCase()===n.toLowerCase())){$('err').textContent=n+' est déjà dans la partie.';return}
+  S.names.push(n);$('err').textContent='';save();names();
+}
+$('addForm').onsubmit=e=>{e.preventDefault();addName($('who'))};
+$('addForm2').onsubmit=e=>{e.preventDefault();addName($('who3'))};
+for(const id of ['names','names2'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(id==='names2'&&S.names.length<3)return;
+  const [n]=S.names.splice(+b.dataset.i,1);S.order=S.order.filter(x=>x!==n);if(S.view==='game'&&S.cur===n)next();save();names()};
+$('rulesL').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.splice(+b.dataset.i,1);save();names()}};
+for(const k of ['mode','len'])$(k).onclick=e=>{const b=e.target.closest('button');if(b){S[k]=b.dataset.v;save();names()}};
+
+function build(){
+  const ok=c=>S.names.length>2||!c[1].includes('{q}');
+  const s=shuf(SOFT.map((_,i)=>['s',i])),h=shuf(HOT.map((c,i)=>[c,i]).filter(([c])=>ok(c)).map(([,i])=>['h',i]));
+  const max=+S.len;
+  if(S.mode==='soft')return s.slice(0,max);
+  if(S.mode==='hot')return h.slice(0,max);
+  if(max>900)return shuf([...s,...h]);
+  const half=Math.round(max/2);
+  return shuf([...s.slice(0,max-half),...h.slice(0,half)]);
+}
+function next(){
+  if(!S.order.length){S.order=shuf(S.names);if(S.order[0]===S.cur&&S.order.length>1)S.order.push(S.order.shift())}
+  S.cur=S.order.shift();
+}
+$('start').onclick=()=>{
+  if($('who').value.trim())addName($('who'));
+  if(S.names.length<2){$('err').textContent='Ajoute au moins 2 joueurs.';$('who').focus();return}
+  S.deck=build();S.total=S.deck.length;S.order=[];S.cur='';S.rules=[];S.st={};S.card=null;next();go('game');
+};
+$('resume').onclick=()=>go('game');
+function go(v){S.view=v;save();names();show('home',v==='home');show('game',v==='game');for(const i of ['draw','splash','menu','end'])show(i,false);scrollTo(0,0);if(v==='game'){table();if(S.card)open()}}
+
+/* cercle de cartes */
+let busy=false;
+function table(){
+  $('turn').textContent=S.cur;$('left').textContent=S.deck.length+' cartes';
+  $('prog').style.width=(100*(1-S.deck.length/S.total))+'%';
+  const R=$('ring'),W=R.clientWidth,H=R.clientHeight,D=Math.min(W,H,460)-6;
+  const w=D*.25,h=w*1.44,rad=(D-h)/2,n=Math.min(S.deck.length,52);
+  R.innerHTML='';
+  for(let i=0;i<n;i++){
+    const e=document.createElement('div');e.className='c';
+    const a=i*(n>9?360*(n/Math.round(n/9)>0?Math.round(n/9):1)/n:360/n),j=((i*37)%17-8)*1.6;
+    const T=`rotate(${a}deg) translateY(${-rad}px) rotate(${j}deg)`;
+    e.style.cssText=`width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;transform:${T}`;
+    e.style.background=back;e.dataset.t=T;R.append(e);
+  }
+}
+const ov=(x,y)=>{const b=$('drop').getBoundingClientRect();return y>b.top-20&&x>b.left&&x<b.right};
+let d=null;
+$('ring').addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.c');if(!c||busy||d)return;
+  e.preventDefault();d={c,x:e.clientX,y:e.clientY,id:e.pointerId,m:0};c.setPointerCapture(e.pointerId);c.classList.add('drag');
+});
+$('ring').addEventListener('pointermove',e=>{
+  if(!d||e.pointerId!==d.id)return;const x=e.clientX-d.x,y=e.clientY-d.y;d.m=Math.max(d.m,Math.hypot(x,y));
+  d.c.style.transform=`translate(${x}px,${y}px) ${d.c.dataset.t}`;$('drop').classList.toggle('over',ov(e.clientX,e.clientY));
+});
+function up(e){
+  if(!d||e.pointerId!==d.id)return;const {c,m}=d;d=null;c.classList.remove('drag');$('drop').classList.remove('over');
+  if(e.type==='pointerup'&&(m<8||ov(e.clientX,e.clientY)))fly(c);else c.style.transform=c.dataset.t;
+}
+$('ring').addEventListener('pointerup',up);$('ring').addEventListener('pointercancel',up);
+$('drop').onclick=()=>{const c=pick([...$('ring').children]);if(c&&!busy)fly(c)};
+function fly(c){
+  busy=true;const a=$('ring').getBoundingClientRect(),b=$('drop').getBoundingClientRect();
+  c.style.zIndex=99;c.style.transform=`translate(0,${b.top+b.height/2-a.top-a.height/2}px) rotate(-4deg)`;
+  setTimeout(()=>{busy=false;if(S.view!=='game')return;S.card=make(S.deck.pop());save();table();open()},320);
+}
+
+/* carte tirée */
+function make([set,i]){
+  const c=(set==='h'?HOT:SOFT)[i],hot=set==='h',o=shuf(S.names.filter(n=>n!==S.cur));
+  return {hot,text:c[1].replace('#',2+rnd(5)),p:o[0],q:o[1]||o[0],n:c[2]||0,t:c[3]||0,rule:c[4]||'',
+    ask:c[0]==='J'&&!hot&&!c[4],rank:hot?pick(['A','2','3','4','5','6','7','8','9','10','J','Q','K']):c[0],suit:hot?'h':pick(['s','c','d']),kind:hot?c[0]:KIND[c[0]]||''};
+}
+let tick;
+function open(){
+  const c=S.card,ix=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[c.suit]}"/></svg>`;
+  const txt=esc(c.text).replace(/(\d+) toz/gi,'<b>$1 toz</b>').replace(/\{p\}/g,()=>`<b>${esc(c.p)}</b>`).replace(/\{q\}/g,()=>`<b>${esc(c.q)}</b>`);
+  $('who2').textContent=S.cur;
+  $('face').className='face'+(c.hot?' hot':c.suit==='d'?' red':'');
+  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${txt}</p>${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
+  $('acts').innerHTML=(c.ask?'<input id="rule" maxlength="60" placeholder="Écris ta règle" aria-label="Ta règle">':'')+
+    (c.n?`<div class="two"><button class="gold" data-a="do">Je le fais</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
+    (c.hot||/\{p\}/.test(c.text)?'<button class="link" data-a="swap">Changer de carte</button>':'');
+  show('draw');$('draw').scrollTop=0;
+  if(c.t)$('timer').onclick=()=>{clearInterval(tick);const end=Date.now()+c.t*1e3,b=$('timer');
+    const f=()=>{const s=Math.ceil((end-Date.now())/1e3);b.textContent=s>0?s+' s':'Fini !';if(s<=0){clearInterval(tick);navigator.vibrate?.(300)}};f();tick=setInterval(f,200)};
+}
+$('acts').onclick=e=>{
+  const a=e.target.closest('button')?.dataset.a;if(!a)return;clearInterval(tick);
+  const c=S.card,s=S.st[S.cur]=S.st[S.cur]||{no:0,yes:0};
+  if(a==='swap'){
+    if(!S.deck.length){S.card=null;return finish()}
+    S.card=make(S.deck.pop());save();table();return open();
+  }
+  const ru=c.ask?$('rule').value.trim():c.rule;if(ru&&!S.rules.includes(ru))S.rules.push(ru);
+  if(a==='do')s.yes++;
+  if(a==='no'){s.no++;$('splashT').textContent=`${S.cur} prend ${c.n}`;show('splash');navigator.vibrate?.([80,40,160]);const k=++spl;setTimeout(()=>k===spl&&show('splash',false),1700)}
+  S.card=null;finish();
+};
+let spl=0;$('splash').onclick=()=>{spl++;show('splash',false)};
+function finish(){
+  show('draw',false);
+  if(S.deck.length){next();save();names();return table()}
+  const top=k=>{const l=Object.entries(S.st).filter(x=>x[1][k]).sort((a,b)=>b[1][k]-a[1][k]);return l[0]&&[l[0][0],l[0][1][k]]};
+  const y=top('yes'),n=top('no'),row=(t,x,u)=>x?`<div>${t}<b>${esc(x[0])}</b>${x[1]} ${u}</div>`:'';
+  $('endP').innerHTML=`<h2>Paquet vide !</h2>${row('Le plus chaud de la soirée',y,'défis assumés')}${row('Le roi du refus',n,'refus')}<button class="pri" id="again">Rejouer</button><button class="sec" id="toHome">Changer les joueurs ou l'ambiance</button>`;
+  save();table();show('end');$('again').onclick=()=>$('start').onclick();$('toHome').onclick=()=>go('home');
+}
+$('menuB').onclick=()=>{names();show('menu')};
+$('close').onclick=()=>{show('menu',false);table()};
+$('quit').onclick=()=>go('home');
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>S.view==='game'&&!d&&!busy&&table(),150)});
+if(S.view==='game'&&(S.deck.length||S.card)&&S.names.length>1)go('game');else go('home');
+}
+</script>
+</body>
+</html>
