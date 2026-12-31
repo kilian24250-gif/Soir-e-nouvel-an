@@ -121,9 +121,9 @@ input{font:16px Inter,sans-serif;width:100%;min-height:50px;padding:0 16px;borde
 .face.u{color:#fff;overflow:hidden;border:5px solid transparent;background:radial-gradient(circle at 50% 35%,#7a2fd6,#3b0f78 75%) padding-box,conic-gradient(from var(--a),#a8781f,#fff3c4,#e9c46a,#8a5d12,#ffe39a,#a8781f,#fff3c4,#a8781f) border-box;animation:ultin .9s cubic-bezier(.2,1.3,.4,1),turn 3s linear infinite,glow 1.8s ease-in-out infinite alternate}
 .face.u::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,#fff0 44%,#fff3c488 50%,#fff0 56%);animation:shine 2.8s ease-in-out infinite;pointer-events:none}
 .u .idx,.u .kind{color:#ffd873;opacity:1}
-.face.u p{font-size:19px}.face.u p b{color:#ffe39a}
-.face.u strong{display:block;font:800 27px/1.12 Unbounded,sans-serif;color:#ffd873;margin-bottom:16px}
-.face.u small{display:block;margin-top:14px;font-size:14px;color:#e6d6ff}
+.face.u p{font:800 38px/1.15 Unbounded,sans-serif}.face.u p b{color:#ffe39a}
+.face.u strong{display:block;font:500 20px/1.2 Unbounded,sans-serif;color:#ffd873;margin-bottom:22px}
+.face.u small{display:block;margin-top:18px;font-size:17px;color:#e6d6ff}
 @keyframes ultin{from{transform:perspective(900px) rotateY(540deg) scale(.2)}}
 @keyframes turn{to{--a:360deg}}
 @keyframes glow{from{box-shadow:0 0 24px #e9c46a66}to{box-shadow:0 0 70px #e9c46acc,0 0 130px #8a3ff099}}
@@ -259,7 +259,7 @@ const HOT=[
 [J,'Fais deviner une position en mimant tout seul. Raté : tu prends 4 toz. Trouvé : tu en distribues 4','',30],
 ];
 /* la carte ultime : une seule par partie */
-const ULT="La question ultime\nToute la table se met d'accord sur LA question que personne n'ose te poser. Tu réponds, et tu dis toute la vérité.\nRefus : 17 toz";
+const ULT="La carte ultime\nPrends 17 toz";
 const KIND={J:'Nouvelle règle',9:'Maître',10:'Thème',8:'Alliance'};
 const PATH={h:'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z',d:'M12 1l8 11-8 11-8-11z',u:'M12 0l3 8 9 .5-7 5.500 2.500 9L12 18l-7.500 5L7 14 0 8.500 9 8z',s:'M12 1c7 6 10 9 10 13a5 5 0 0 1-9 3l2 6H9l2-6a5 5 0 0 1-9-3c0-4 3-7 10-13z',c:'M12 1a5 5 0 0 1 4 8 5 5 0 1 1-3 8l2 6H9l2-6a5 5 0 1 1-3-8 5 5 0 0 1 4-8z'};
 $('all').textContent='le paquet';window.COUNT=[SOFT.length,HOT.length];
@@ -368,7 +368,7 @@ function fly(c){
 
 /* carte tirée */
 function make([set,i]){
-  if(set==='u')return {ult:true,text:ULT,p:'',q:'',n:17,t:0,rank:'17',suit:'u',kind:'Carte unique'};
+  if(set==='u')return {ult:true,text:ULT,p:'',q:'',n:0,t:0,rank:'17',suit:'u',kind:'Carte unique'};
   const c=(set==='h'?HOT:SOFT)[i],hot=set==='h',o=shuf(S.names.filter(n=>n!==S.cur));
   return {hot,text:c[1].replace('#',2+rnd(5)),p:o[0],q:o[1]||o[0],n:c[2]||0,t:c[3]||0,rule:c[4]||'',
     ask:c[0]==='J'&&!hot&&!c[4],rank:hot?pick(['A','2','3','4','5','6','7','8','9','10','J','Q','K']):c[0],suit:hot?'h':pick(['s','c','d']),kind:hot?c[0]:KIND[c[0]]||''};
@@ -398,15 +398,16 @@ function sparks(on){
   raf=requestAnimationFrame(f);
 }
 function open(){
+  if(S.card.ult)S.card=make(['u',0]);
   const c=S.card,ix=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATH[c.suit]}"/></svg>`;
   const full=c.text+(c.n&&!/\d toz/i.test(c.text)?`\nSinon, prends ${c.n} toz`:'');
   const txt=esc(full).replace(/(\d+) toz/gi,'<b>$1 toz</b>').replace(/\{p\}/g,()=>`<b>${esc(c.p)}</b>`).replace(/\{q\}/g,()=>`<b>${esc(c.q)}</b>`);
   $('who2').textContent=S.cur;
   $('draw').classList.toggle('ult',!!c.ult);
   $('face').className='face'+(c.ult?' u':c.hot?' hot':c.suit==='d'?' red':'');
-  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${c.ult?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.ult?'<small>À boire tranquillement, sur toute la soirée. Cul sec = annulé, ça ne compte pas.</small>':''}${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
+  $('face').innerHTML=`<div class="idx">${c.rank}${ix}</div><div class="kind">${esc(c.kind)}</div><p>${c.ult?txt.replace(/^(.*)\n/,'<strong>$1</strong>'):txt}</p>${c.ult?'<small>Sans cul sec</small>':''}${c.t?`<button id="timer">Lancer ${c.t} s</button>`:''}<div class="idx b" aria-hidden="true">${c.rank}${ix}</div>`;
   $('acts').innerHTML=(c.ask?'<input id="rule" maxlength="60" placeholder="Écris ta règle" aria-label="Ta règle">':'')+
-    (c.n?`<div class="two"><button class="gold" data-a="do">${c.ult?'Je réponds':'Je le fais'}</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
+    (c.n?`<div class="two"><button class="gold" data-a="do">Je le fais</button><button class="pri" data-a="no">Refus : ${c.n} toz</button></div>`:'<button class="pri" data-a="ok">Suivant</button>')+
     (!c.ult&&(c.hot||/\{p\}/.test(c.text))?'<button class="link" data-a="swap">Changer de carte</button>':'');
   show('draw');$('draw').scrollTop=0;sparks(!!c.ult);if(c.ult)navigator.vibrate?.([60,60,60,60,300]);
   if(c.t)$('timer').onclick=()=>{clearInterval(tick);const end=Date.now()+c.t*1e3,b=$('timer');
@@ -421,7 +422,7 @@ $('acts').onclick=e=>{
   }
   const ru=c.ask?$('rule').value.trim():c.rule;if(ru&&!S.rules.includes(ru))S.rules.push(ru);
   if(a==='do')s.yes++;
-  if(a==='no'){s.no++;$('splashT').textContent=`${S.cur} prend ${c.n}${c.ult?', sans cul sec':''}`;$('splash').classList.toggle('u',!!c.ult);show('splash');navigator.vibrate?.([80,40,160]);const k=++spl;setTimeout(()=>k===spl&&show('splash',false),1700)}
+  if(a==='no'||c.ult){if(a==='no')s.no++;$('splashT').textContent=`${S.cur} prend ${c.ult?17:c.n}`;$('splash').classList.toggle('u',!!c.ult);show('splash');navigator.vibrate?.([80,40,160]);const k=++spl;setTimeout(()=>k===spl&&show('splash',false),1700)}
   S.card=null;finish();
 };
 let spl=0;$('splash').onclick=()=>{spl++;show('splash',false)};
